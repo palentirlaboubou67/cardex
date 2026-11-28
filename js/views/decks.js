@@ -1,6 +1,9 @@
-// Decks : Méta actuelle · Saisons passées (FINAL-design W-N). Saison, tri, filtre et recherche dans l'URL
-// (saison, tri, filtre, q). Chaque deck : ce que tu as déjà (par nom de carte), le reste à acheter et le prix du deck.
-import { setBar, primaryTabs, updateAction, setProgress } from '../core/appbar.js';
+// Decks (section de l'onglet Collection, #/collection/decks) : Méta actuelle · Saisons passées (FINAL-design W-N),
+// en contrôle segmenté sous la rangée des onglets de Collection, au début de la rangée des puces (une ligne de moins :
+// premier contenu ≤ 260 px même avec la recherche ouverte). Période, saison, tri, filtre et recherche dans l'URL
+// (periode=passees, saison, tri, filtre, q). Chaque deck : ce que tu as déjà (par nom de carte), le reste à acheter et
+// le prix du deck.
+import { setBar, updateAction, setProgress } from '../core/appbar.js';
 import { html, setHTML, delegate, selectChip } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { eur, norm, plural } from '../core/format.js';
@@ -12,6 +15,7 @@ import * as decks from '../data/decks.js';
 import * as prices from '../data/prices.js';
 import * as col from '../state/collection.js';
 import { deckHref, artHTML, restText, infoDecks, footText, sleep } from './decks/ui.js';
+import { collectionTabs, rememberHref } from '../components/ptabs.js';
 
 const SECTIONS = [['actuelle', 'Méta actuelle'], ['passees', 'Saisons passées']];
 const SORTS = [['joues', 'Les plus joués'], ['complets', 'Les plus complets'], ['reste', 'Moins chers à finir'], ['prix', 'Prix du deck']];
@@ -47,27 +51,32 @@ function readParams(q) {
   if (sec === 'passees') lastSaison = P.saison;
 }
 
-// liens des onglets principaux : la recherche, le tri et le filtre suivent d'une section à l'autre ; la saison
+// liens des deux périodes : la recherche, le tri et le filtre suivent d'une période à l'autre ; la saison
 // reste celle choisie dans Saisons passées
 function tabHref(s, saison = s === 'passees' ? (sec === 'passees' ? P.saison : lastSaison) : '') {
   const q = new URLSearchParams();
+  if (s === 'passees') q.set('periode', 'passees');
   if (P.q) q.set('q', P.q);
   if (P.tri !== 'joues') q.set('tri', P.tri);
   if (P.filtre) q.set('filtre', P.filtre);
   if (s === 'passees' && saison) q.set('saison', saison);
   const qs = q.toString();
-  return `#/decks/${s}${qs ? `?${qs}` : ''}`;
+  return `#/collection/decks${qs ? `?${qs}` : ''}`;
 }
-const tabsHTML = () => primaryTabs(SECTIONS.map(([s, label]) => ({ href: tabHref(s), label })), tabHref(sec), 'Decks');
+// contrôle segmenté des périodes (liens data-replace), premier élément de la rangée des puces (gardé pendant le
+// chargement et sur l'écran d'erreur)
+const segHTML = () => html`<div class="seg dk-per" role="group" aria-label="Période">${SECTIONS.map(([s, label]) => html`<a href="${tabHref(s)}" data-replace data-per="${s}"${
+  s === sec ? html` aria-current="page"` : ''}>${label}</a>`)}</div>`;
 function syncTabs() {
-  ui.tabs.querySelectorAll('.ptabs a').forEach((a, i) => a.setAttribute('href', tabHref(SECTIONS[i][0])));
+  ui.chips.querySelectorAll('.dk-per a[data-per]').forEach(a => a.setAttribute('href', tabHref(a.dataset.per)));
+  rememberHref('decks', tabHref(sec));        // l'onglet « Decks » de Collection rouvre cette période et ces filtres
 }
 
 function bar() {
   // racine ouverte par-dessus un autre écran : ← pour y revenir (une feuille ouverte a sa propre entrée)
   const d = depth() - (history.state?.sheet ? 1 : 0);
   setBar({
-    title: 'Decks', back: d > 0, signal: sig, progress: pend > 0,
+    title: 'Collection', back: d > 0, signal: sig, progress: pend > 0,
     actions: [
       { icon: 'search', label: 'Rechercher un deck', pressed: searchOpen, onClick: toggleSearch },
       { icon: 'info', label: 'À propos des decks', onClick: () => infoDecks() },
@@ -266,7 +275,7 @@ function emptyHTML(counts) {
 function chipsHTML(counts) {
   const season = sec === 'passees' ? selectChip({ label: 'Saison', name: 'saison', value: P.saison,
     options: [['', 'Toutes les saisons'], ...decks.past().map(p => [p.id, p.label])] }) : '';
-  return html`${season}${selectChip({ label: 'Trier', name: 'tri', options: SORTS, value: P.tri })}${
+  return html`${segHTML()}${season}${selectChip({ label: 'Trier', name: 'tri', options: SORTS, value: P.tri })}${
     FILTERS.map(([v, t, k]) => html`<button type="button" class="chip" data-f="${v}" aria-pressed="${P.filtre === v ? 'true' : 'false'}">${t} <span class="n">${counts[k]}</span></button>`)}`;
 }
 // filtres : état et nombres corrigés en place (le focus reste sur la puce)
@@ -364,10 +373,10 @@ async function load(signal) {
     checkSeason();
     if (decks.setsOf(scope()).every(s => prices.has(s))) return true;   // tout est là : rendu immédiat
   }
-  setHTML(ui.chips, ''); ui.list.innerHTML = skeleton(); ui.foot.hidden = true;
+  setHTML(ui.chips, segHTML()); ui.list.innerHTML = skeleton(); ui.foot.hidden = true;
   try { await decks.load(); } catch (e) {
     if (signal?.aborted) return false;
-    setHTML(ui.chips, '');
+    setHTML(ui.chips, segHTML());
     setHTML(ui.list, errorHTML(e));
     ui.foot.hidden = true;
     return false;
@@ -384,8 +393,13 @@ async function fill(signal) {
   await renderList({ chips: true });
 }
 
-// main.js précharge ce module au repos : le fichier des decks part dès que l'on touche l'onglet
-document.querySelector('.tabbar [data-tab="decks"]')?.addEventListener('pointerdown', () => { decks.load().catch(() => {}); }, { once: true });
+// main.js précharge ce module au repos : le fichier des decks part dès que l'on touche l'onglet « Decks » de Collection
+let warm = false;
+document.addEventListener('pointerdown', e => {
+  if (warm || !e.target?.closest?.('a[href^="#/collection/decks"]')) return;
+  warm = true;
+  decks.load().catch(() => {});
+}, { capture: true, passive: true });
 
 export default {
   mount(section) {
@@ -393,7 +407,7 @@ export default {
     el.innerHTML = `<div class="ptabs-slot"></div><div class="searchbar dk-search" hidden><div class="search">${icon('search')}`
       + '<input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Deck, Pokémon ou carte" aria-label="Chercher un deck, un Pokémon ou une carte">'
       + `<button type="button" class="search-clear" aria-label="Effacer">${icon('close')}</button></div></div>`
-      + '<div class="chips dk-chips" role="group" aria-label="Saison, tri et filtres"></div>'
+      + '<div class="chips dk-chips" role="group" aria-label="Période, saison, tri et filtres"></div>'
       + '<div class="dk-list"></div><p class="caption dk-foot" hidden></p>';
     ui = {
       tabs: el.querySelector('.ptabs-slot'), search: el.querySelector('.dk-search'), input: el.querySelector('.dk-search input'),
@@ -432,13 +446,17 @@ export default {
   async show(r) {
     sig = r.signal;
     visible = true;
-    sec = r.m[1] === 'passees' ? 'passees' : 'actuelle';
+    sec = r.q.get('periode') === 'passees' ? 'passees' : 'actuelle';
     readParams(r.q);
     searchOpen = !!P.q;
     bar();
-    setHTML(ui.tabs, tabsHTML());
+    collectionTabs(ui.tabs, 'decks');
+    rememberHref('decks', tabHref(sec));
     syncSearch();
+    // période changée au clavier : le focus reste sur le contrôle segmenté (redessiné avec les puces)
+    const perFocus = !!document.activeElement?.closest?.('#v-decks .dk-per');
     await fill(r.signal);
+    if (perFocus && !r.signal.aborted) ui.chips.querySelector('.dk-per [aria-current="page"]')?.focus({ preventScroll: true });
   },
 
   // retour sur l'écran gardé : chiffres et ordre mis à jour en place (cotes ou collection changées entre-temps)

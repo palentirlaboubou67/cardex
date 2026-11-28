@@ -2,7 +2,9 @@
 
   python tools/build_market.py              chaque jour (04:15 et 10:15 UTC) : guide des prix + produits scellés ->
                                             data/market/prices/<série>.json, data/market/sealed.json, un point
-                                            d'historique quand le guide est nouveau (date = createdAt), meta.json
+                                            d'historique quand le guide est nouveau (date = createdAt), un point de
+                                            data/market/histx/ (moyennes de vente et offre la moins chère),
+                                            l'indice par ère data/market/index.json, meta.json
   python tools/build_market.py --weekly     chaque lundi (03:45 UTC, à la place du passage de 04:15), avec le
                                             quotidien : base TCGdex (cards-database, MIT), liste des cartes
                                             Cardmarket, noms PokéAPI, listes TCGCSV -> data/market/cm-map.json et
@@ -32,7 +34,7 @@ from datetime import date, datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from market import cmap, hist, images, names, prices, sealed, sources, wayback  # noqa: E402
+from market import cmap, hist, histx, images, index, names, prices, sealed, sources, wayback  # noqa: E402
 from market.net import SourceError  # noqa: E402
 from market.util import cents, created_day, created_dt, dumps, read_json, write_json, write_text  # noqa: E402
 
@@ -71,6 +73,11 @@ def app_set_names(root):
 def app_set_dates(root):
     j = read_json(os.path.join(root, "data", "sets.json")) or {}
     return {s["id"]: s.get("date") for s in j.get("sets", []) if isinstance(s, dict) and s.get("id")}
+
+
+def app_eras(root):
+    """({setId: bloc}, {bloc: nom}) d'après data/sets.json, ({}, {}) sans ce fichier."""
+    return index.eras_of(read_json(os.path.join(root, "data", "sets.json")))
 
 
 def _sid(cid):
@@ -251,6 +258,39 @@ def daily(args, cache, out_dir, meta, cm=None, img=None, nonsingles=None, ni=Non
     H.compact(today)
     hchanged, nfiles = H.prepare()
 
+    # moyennes de vente (avg1, avg) et offre la moins chère, chaque jour (histx/, mêmes fichiers que hist/)
+    X = histx.HistX(os.path.join(out_dir, "histx"))
+    xinfo = meta.get("histx") or {}
+    xlast = xinfo.get("last")
+    if xlast and created_dt(created) < created_dt(xlast):
+        log(f"  histx : guide plus ancien que le dernier enregistré ({xlast}), rien n'est ajouté")
+    else:
+        n = X.record(day, rows, {str(i): H.shard_of(i) for i in ctx})
+        if n is None:
+            log(f"  histx : jour {day} plus ancien que le dernier enregistré ({X.last_day()}), rien n'est ajouté")
+        else:
+            log(f"  histx : point du {day} ({n} valeurs)")
+            if not xlast or created_dt(created) > created_dt(xlast):
+                xinfo["last"] = created
+    X.prune()
+    xchanged, xfiles = X.prepare()
+    xinfo.update({"days": len(X.days), "first": min(X.days) if X.days else None, "files": xfiles,
+                  "products": X.products()})
+
+    # indice du scellé par ère (index.json), sur l'historique compacté
+    bloc_of, eras = app_eras(ROOT)
+    idx = None
+    if eras and H.days():
+        prods = []
+        for p, k, l in kept:
+            sid = cm["exps"].get(str(p["idExpansion"])) if l == "int" else None
+            prods.append((p["idProduct"], k, l, None if sid and sid.startswith("tk-") else sid))
+        alld = H.days()
+        idx = index.build(H.series, prods, bloc_of, eras, base=alld[0], built=alld[-1])
+        log(f"  indice : {len(idx['eras'])} ères ({', '.join(idx['eras'])})")
+    else:
+        warn("indice du scellé non recalculé (data/sets.json ou historique absent) : index.json gardé")
+
     def summary(pid):
         pts = [(d, v) for d, v in H.points(pid) if d <= day]
         eur, _ = sealed.sealed_price(rows.get(pid), *ctx[pid])
@@ -286,11 +326,15 @@ def daily(args, cache, out_dir, meta, cm=None, img=None, nonsingles=None, ni=Non
     hinfo.update({"days": len(alld), "first": alld[0] if alld else None, "files": nfiles,
                   "products": sum(1 for v in H.series.values() if v)})
     meta["hist"] = hinfo
+    meta["histx"] = xinfo
     meta.setdefault("stats", {})["prices"] = pst
     meta["stats"]["sealed"] = sst
+    if idx is not None:
+        meta["stats"]["index"] = {"eras": len(idx["eras"]),
+                                  "series": sum(1 for e in idx["eras"].values() for g, _ in index.GROUPS if g in e)}
     meta["v"] = 1
     return {"pfiles": pfiles, "sealed": sealed_json, "H": H, "hchanged": hchanged, "pst": pst, "sst": sst,
-            "t": time.monotonic() - t0}
+            "X": X, "xchanged": xchanged, "index": idx, "t": time.monotonic() - t0}
 
 
 # ---------- écriture (tout ou rien) ----------
@@ -316,6 +360,19 @@ def write_all(out_dir, res, cm=None, img=None, meta=None):
         if fn.endswith(".json") and fn not in keep:
             os.remove(os.path.join(pdir, fn))
     res["H"].commit(res["hchanged"])
+    res["X"].commit(res["xchanged"])
+    res["index_written"] = False
+    if res.get("index") is not None:
+        ip = os.path.join(out_dir, "index.json")
+        text = dumps(res["index"], sort=False) + "\n"
+        try:
+            with open(ip, encoding="utf8") as fh:
+                same = fh.read() == text
+        except OSError:
+            same = False
+        if not same:
+            write_text(ip, text)
+            res["index_written"] = True
     sp = os.path.join(out_dir, "sealed.json")
     text = dumps(res["sealed"], sort=False) + "\n"
     try:
@@ -391,7 +448,8 @@ def main(argv=None):
     log(f"Cartes : {p['priced']}/{p['cards']} cotées, {len(res['pfiles'])} fichiers ({wrote} modifiés)")
     log(f"Scellé : {s['products']} produits, {s['priced']} avec un prix, {s['withImage']} avec une photo"
         + ("" if res.get("sealed_written") else " (sealed.json inchangé)"))
-    log(f"Historique : {len(res['hchanged'])} fichiers modifiés")
+    log(f"Historique : {len(res['hchanged'])} fichiers modifiés ; histx : {len(res['xchanged'])} fichiers modifiés ; "
+        f"indice : {'index.json écrit' if res.get('index_written') else 'index.json inchangé'}")
     if args.report:
         from market import report
         report.write(args.out, args.cache, log=log)

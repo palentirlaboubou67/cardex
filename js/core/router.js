@@ -1,16 +1,18 @@
 // Routeur : routes en hash, vrai historique (le Retour d'Android marche), une pile par onglet, destination de départ fixe.
-// Version corrigée de FINAL-design §4.3 bis (23 scénarios), adaptée aux routes de SPEC §3, avec en plus :
+// Version corrigée de FINAL-design §4.3 bis (23 scénarios), adaptée aux routes de SPEC-ETAPE1 §3, avec en plus :
 //  - les feuilles (entrée d'historique au même hash : Retour les ferme ; naviguer depuis une feuille la ferme d'abord) ;
 //  - un lien profond pose ses parents en dessous (carte → série → Séries), puis la destination de départ ;
 //  - la position de défilement est gardée dans chaque entrée (Retour, Avancer, rechargement, retour sur un onglet) ;
-//  - un hash posé de l'extérieur vers une racine d'onglet (notification) change d'onglet ; un hash inconnu est annulé.
+//  - un hash posé de l'extérieur vers une racine d'onglet (notification) change d'onglet ; un hash inconnu est annulé ;
+//  - les anciennes adresses (Marché, Decks, #wishlist) sont redirigées partout : liens, hash tapé, notification,
+//    entrées d'historique et piles gardées de la version précédente (redirect()).
 const START = 'collection';
 export const ROOT = {
   collection: '#/collection/cartes', series: '#/series', scan: '#/scanner',
-  market: '#/marche/cotes', decks: '#/decks/actuelle',
+  buy: '#/acheter/sorties', invest: '#/investir/portefeuille',
 };
 export const TABS = Object.keys(ROOT);
-const ROOT_VIEWS = new Set(['collection', 'sets', 'scan', 'market', 'decks']);
+const ROOT_VIEWS = new Set(['collection', 'decks', 'sets', 'scan', 'buy', 'invest']);
 const setOf = id => (id.includes('-') ? id.slice(0, id.lastIndexOf('-')) : '');
 const dec = s => { try { return decodeURIComponent(s); } catch { return s; } };
 const ID = /^[\w.%!-]+$/;
@@ -25,18 +27,63 @@ export const param = (r, i = 1) => dec(r?.m?.[i] ?? '');            // segment i
 export const cardId = r => idOf(r?.m?.[1] ?? '');                    // #/carte/:id → id du catalogue
 const ROUTES = [ // [regex, vue, onglet (null = reste dans la pile d'où on l'ouvre), parent pour un lien profond]
   [/^#\/collection\/(cartes|pokedex|doubles|succes)$/, 'collection', 'collection'],
+  [/^#\/collection\/(decks)$/, 'decks', 'collection'],
   [/^#\/pokemon\/(\d+)$/, 'poke', 'collection', () => '#/collection/pokedex'],
   [/^#\/reglages$/, 'settings', 'collection', () => '#/collection/cartes'],
+  [/^#\/deck\/([^/?]+)$/, 'deck', 'collection', () => '#/collection/decks'],
   [/^#\/series$/, 'sets', 'series'],
   [/^#\/serie\/([^/?]+)$/, 'set', 'series', () => '#/series'],
   [/^#\/carte\/([^/?]+)$/, 'card', null, m => (setOf(idOf(m[1])) ? setHref(setOf(idOf(m[1]))) : '#/series')],
   [/^#\/scanner$/, 'scan', 'scan'],
-  [/^#\/marche\/(cotes|scelle|mon-scelle|envies)$/, 'market', 'market'],
-  [/^#\/produit\/(\d+)$/, 'product', 'market', () => '#/marche/scelle'],
-  [/^#\/decks\/(actuelle|passees)$/, 'decks', 'decks'],
-  [/^#\/deck\/([^/?]+)$/, 'deck', 'decks', () => '#/decks/actuelle'],
+  [/^#\/acheter\/(sorties|scelle|envies)$/, 'buy', 'buy'],
+  [/^#\/sortie\/([^/?]+)$/, 'release', 'buy', () => '#/acheter/sorties'],
+  [/^#\/produit\/(\d+)$/, 'product', null, () => '#/acheter/scelle'],
+  [/^#\/investir\/(portefeuille|indices|cotes|outils)$/, 'invest', 'invest'],
+  [/^#\/outil\/([\w-]+)$/, 'tool', 'invest', () => '#/investir/outils'],
 ];
-export const LEGACY = { '#wishlist': '#/marche/envies' };
+
+// Anciennes adresses (liens, favoris, piles gardées, notifications) -> nouvelles. Le chemin est comparé à la regex ;
+// to(q) renvoie le nouveau chemin et peut modifier q (paramètres gardés sauf mention contraire).
+const REDIRECTS = [
+  [/^#wishlist$/, () => '#/acheter/envies'],
+  [/^#\/marche\/cotes$/, () => '#/investir/cotes'],
+  [/^#\/marche\/mon-scelle$/, () => '#/investir/portefeuille'],
+  [/^#\/marche\/envies$/, () => '#/acheter/envies'],
+  // Pistes : vers les indices (aucun de leurs paramètres n'y a de sens) ; sinon le catalogue, sans « vue »
+  [/^#\/marche\/scelle$/, q => {
+    if (q.get('vue') === 'pistes') { for (const k of [...q.keys()]) q.delete(k); return '#/investir/indices'; }
+    q.delete('vue');
+    return '#/acheter/scelle';
+  }],
+  [/^#\/decks\/actuelle$/, () => '#/collection/decks'],
+  [/^#\/decks\/passees$/, q => {
+    const rest = [...q.entries()].filter(([k]) => k !== 'periode');
+    for (const k of [...q.keys()]) q.delete(k);
+    q.set('periode', 'passees');
+    for (const [k, v] of rest) q.append(k, v);
+    return '#/collection/decks';
+  }],
+];
+// onglets de la version précédente (entrées d'historique, piles gardées) : Decks est dans Collection ; le Marché va
+// dans l'onglet de la racine de sa pile (Acheter ou Investir), décidé au rechargement (alias), Investir sinon
+const OLD_TABS = { decks: 'collection', market: 'invest' };
+let alias = {};
+const tabOf = t => (ROOT[t] ? t : alias[t] || OLD_TABS[t] || START);
+
+// hash d'une ancienne adresse -> hash de la nouvelle (le même hash s'il n'y a rien à faire)
+export function redirect(hash) {
+  if (typeof hash !== 'string' || !hash.startsWith('#')) return hash;
+  const i = hash.indexOf('?');
+  const path = i < 0 ? hash : hash.slice(0, i);
+  for (const [re, to] of REDIRECTS) {
+    if (!re.test(path)) continue;
+    const q = new URLSearchParams(i < 0 ? '' : hash.slice(i + 1));
+    const p = to(q);
+    const s = q.toString();
+    return p + (s ? `?${s}` : '');
+  }
+  return hash;
+}
 
 // r = { hash, path, view, tab, parent, m, q (URLSearchParams), root (racine d'onglet) } ou null
 export function parse(hash = location.hash) {
@@ -58,7 +105,7 @@ let busy = false, busyT = 0, seq = 0, quietUntil = 0, scrollT = 0;
 const lock = () => { busy = true; clearTimeout(busyT); busyT = setTimeout(() => { busy = false; }, 800); };
 const unlock = () => { busy = false; clearTimeout(busyT); };
 const yNow = () => Math.round(scrollY);
-const save = () => { try { sessionStorage.setItem('cardex.nav', JSON.stringify({ stack, ys, memory, tab })); } catch {} };
+const save = () => { try { sessionStorage.setItem('cardex.nav', JSON.stringify({ stack, ys, memory, tab, alias })); } catch {} };
 const ownerTab = r => r.tab || parse(r.parent?.(r.m) || '')?.tab || START;
 const sheetEntry = () => !!history.state?.sheet;
 export const currentTab = () => tab;
@@ -84,14 +131,21 @@ export async function start(render, d = {}) {
   }
   let saved = null; try { saved = JSON.parse(sessionStorage.getItem('cardex.nav')); } catch {}
   const st = history.state;
-  const r = parse() || parse(LEGACY[location.hash] || defaultRoute());
+  const r = parse(redirect(location.hash)) || parse(defaultRoute());
   if (st?.t && Array.isArray(saved?.stack)) {         // rechargement : piles, onglet et défilement gardés
-    const dd = st.d || 0;
-    stack = saved.stack.slice(0, dd + 1); ys = (Array.isArray(saved.ys) ? saved.ys : []).slice(0, dd + 1);
-    memory = saved.memory && typeof saved.memory === 'object' ? saved.memory : {};
-    tab = st.t;
+    const dd = Math.max(0, Number(st.d) || 0);
+    // piles de la version précédente : adresses redirigées, onglets disparus rattachés à leur nouvel onglet
+    alias = saved.alias && typeof saved.alias === 'object' ? { ...saved.alias } : {};
+    const old = saved.stack.slice(0, dd + 1);
+    if (!ROOT[st.t] && !alias[st.t]) {
+      const root = parse(redirect(String(old[0] || '')));
+      alias[st.t] = root?.root ? root.tab : ownerTab(r);
+    }
+    tab = tabOf(st.t);
+    stack = fixStack(old, dd); ys = (Array.isArray(saved.ys) ? saved.ys : []).slice(0, dd + 1).map(y => Number(y) || 0);
+    memory = fixMemory(saved.memory);
     stack[dd] = r.hash;
-    history.replaceState(st, '', r.hash);
+    history.replaceState({ ...st, t: tab }, '', r.hash);
     curD = dd;
     save();
     return show(st.y || 0, { kind: 'start' });
@@ -109,6 +163,40 @@ export async function start(render, d = {}) {
   return show(0, { kind: 'start' });
 }
 
+// pile de l'onglet courant gardée par la version précédente : chaque adresse redirigée ; une adresse illisible
+// prend celle d'en dessous (la profondeur doit rester celle de l'historique)
+function fixStack(list, dd) {
+  const out = [];
+  for (let i = 0; i <= dd; i++) {
+    const to = typeof list[i] === 'string' ? redirect(list[i]) : '';
+    out.push(parse(to) ? to : out[i - 1] || ROOT[tab]);
+  }
+  return out;
+}
+// piles des autres onglets : adresses redirigées (illisibles : retirées), rangées sous leur onglet actuel ;
+// une pile sans racine d'onglet, ou dont l'onglet a déjà la sienne (Decks dans Collection), est oubliée
+function fixMemory(mem) {
+  const out = {};
+  if (!mem || typeof mem !== 'object') return out;
+  const keys = Object.keys(mem).sort((a, b) => (ROOT[a] ? 0 : 1) - (ROOT[b] ? 0 : 1));   // onglets actuels d'abord
+  for (const k of keys) {
+    const m = mem[k];
+    if (!m || !Array.isArray(m.s)) continue;
+    const s = [], y = [];
+    m.s.forEach((h, i) => {
+      const to = typeof h === 'string' ? redirect(h) : '';
+      if (parse(to)) { s.push(to); y.push(Number(m.y?.[i]) || 0); }
+    });
+    const root = s.length ? parse(s[0]) : null;
+    if (!root?.root) continue;
+    if (!ROOT[k] && !alias[k]) alias[k] = root.tab;
+    const t = tabOf(k);
+    if (out[t] || root.tab !== t) continue;
+    out[t] = { s, y };
+  }
+  return out;
+}
+
 // une feuille ouverte se ferme d'abord : par l'historique si elle y a son entrée (fn est relancée au popstate)
 function afterSheet(fn) {
   if (!deps.isSheetOpen?.()) return false;
@@ -120,6 +208,7 @@ function afterSheet(fn) {
 // empile dans la pile de l'onglet courant (l'onglet ne change pas : une carte ouverte depuis Séries reste dans Séries)
 export function go(hash, { replace = false } = {}) {
   if (busy) return;
+  hash = redirect(hash);
   if (afterSheet(() => go(hash, { replace }))) return;
   const st = history.state || { d: 0, t: tab };
   const d0 = st.d || 0;
@@ -164,6 +253,7 @@ export function switchTab(t) {
 // lien vers la racine d'un autre onglet (ex. « Scanner une carte ») : change d'onglet, pile remise à cette racine
 export function openRoot(hash) {
   if (busy) return;
+  hash = redirect(hash);
   const r = parse(hash);
   if (!r?.root || r.tab === tab) return go(hash);
   if (afterSheet(() => openRoot(hash))) return;
@@ -206,8 +296,17 @@ function onPop() {
     if (s.d < curD) { lock(); history.back(); }
     return;
   }
+  if (real(s)) {                                            // entrée de la version précédente : adresse et onglet repris
+    const to = redirect(location.hash);
+    if (to !== location.hash || !ROOT[s.t]) {
+      if (!ROOT[s.t] && !alias[s.t] && parse(to)?.root) alias[s.t] = parse(to).tab;   // sans pile gardée : sa racine
+      s = { ...s, t: tabOf(s.t) };
+      history.replaceState(s, '', parse(to) ? to : ROOT[s.t]);
+    }
+  }
   if (!real(s)) {                                           // simple fragment : <a href>, hash tapé, notification
-    if (LEGACY[location.hash]) history.replaceState(null, '', LEGACY[location.hash]);
+    const to = redirect(location.hash);
+    if (to !== location.hash) history.replaceState(null, '', to);
     const r = parse();
     if (!r) { lock(); history.go(-(1 + over)); return; }    // hash inconnu : annulé (l'écran ne change pas)
     if (r.root) return crossTab(r, over);                   // racine d'onglet (même l'onglet courant) : pile refaite
@@ -257,7 +356,7 @@ function replaceHash(h) {
 
 async function show(y, info = {}) {
   const r = parse();
-  if (!r) return go(LEGACY[location.hash] || ROOT[tab] || ROOT[START], { replace: true });
+  if (!r) { const to = redirect(location.hash); return go(parse(to) ? to : ROOT[tab] || ROOT[START], { replace: true }); }
   const my = ++seq;
   try { await renderView(r, tab, info); } catch (e) { console.error(e); }
   if (my !== seq) return;

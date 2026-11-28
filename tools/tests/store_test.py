@@ -1,11 +1,12 @@
-"""Tests de la collection v2 et des préférences (F2) dans Chromium (Playwright).
+"""Tests de la collection (schéma v3 depuis la v3 de Cardex) et des préférences (F2) dans Chromium (Playwright).
 
     python -P tools/tests/store_test.py
 
-Migration v1 -> v2 (tools/sample_collection.json), validation de l'import (dont la charge d'injection HTML par les clés
+Migration v1 -> v3 (tools/sample_collection.json), validation de l'import (dont la charge d'injection HTML par les clés
 de finition), quota plein, JSON illisible sauvegardé, deux pages + événement 'storage', événements groupés,
 données dérivées mémorisées, cotes (finition sans cote = —), scellé et suivis, export/import, préférences.
-Port 8772 ; les fichiers de données viennent de tools/tests/f2/fixtures/data (pas de manifest).
+Ce qui est propre au schéma v3 (suivis, ventes, sellSealed) : tools/tests/store_v3_test.py.
+Port 8772 (ou --port N) ; les fichiers de données viennent de tools/tests/f2/fixtures/data (pas de manifest).
 """
 import json
 import os
@@ -75,7 +76,7 @@ def main():
               const m1 = C.migrate(v1), m2 = C.migrate(v1);
               const all = C.all();
               const stored0 = localStorage.getItem('cardex.collection.v1');
-              C.add(all[0], 'normal');                       // une modification : écrit le v2
+              C.add(all[0], 'normal');                       // une modification : écrit le v3
               await Promise.resolve(); await new Promise(r => setTimeout(r));
               const saved = JSON.parse(localStorage.getItem('cardex.collection.v1'));
               return { n: all.length, pure: JSON.stringify(v1) === copy, same: JSON.stringify(m1) === JSON.stringify(m2),
@@ -89,12 +90,12 @@ def main():
             eq(r['n'], 24, 'cartes migrées')
             check(r['pure'], 'migrate() ne doit pas modifier son entrée')
             check(r['same'], 'migrate() est déterministe')
-            eq(r['v'], 2, 'schéma')
+            eq(r['v'], 3, 'schéma')
             check(not r['anyPrices'], 'les prix v1 doivent disparaître')
             eq(r['keys'], sorted(['id', 'qty', 'addedAt', 'name', 'localId', 'setId', 'setName', 'setTotal', 'image', 'rarity', 'category', 'dexId']), 'champs gardés')
             check(r['untouchedBeforeChange'], 'le chargement ne réécrit pas le stockage')
-            eq(r['savedV'], 2, 'v2 écrit')
-            check(not r['savedHasPrices'] and not r['savedHasVersion'], 'v2 sans prix ni "version"')
+            eq(r['savedV'], 3, 'v3 écrit')
+            check(not r['savedHasPrices'] and not r['savedHasVersion'], 'v3 sans prix ni "version"')
             eq(r['mewtwo'], 1, 'qty holo')
             eq(r['ev'], 3, 'qty totale')
             check(not pg.errs, 'erreurs', pg.errs)
@@ -308,7 +309,7 @@ def main():
             eq(len(r['keys']), 1, 'copie de secours')
             eq(r['raw'], '{"cards": {"sv03.5-025": tronqué', 'texte illisible conservé')
             check(r['st']['corrupt'] == r['keys'][0], 'clé signalée', r['st'])
-            eq(r['saved'], 2, 'nouvelle collection enregistrée après la copie')
+            eq(r['saved'], 3, 'nouvelle collection enregistrée après la copie')
             pg.close()
             # pas de place pour la copie : lecture seule, rien n'est écrasé
             pg = page_with(ctx, srv, '{illisible', before='''() => {
@@ -335,7 +336,7 @@ def main():
             eq(r['raw'], '{illisible', 'données d’origine intactes')
             eq(r['text'], '{illisible', 'texte disponible pour téléchargement')
             eq(r['discard'], True, 'discardCorrupt() enregistre')
-            check(r['after']['v'] == 2 and r['after']['cards'].get('sv03.5-001'), 'la carte ajoutée en mémoire est gardée', r['after'])
+            check(r['after']['v'] == 3 and r['after']['cards'].get('sv03.5-001'), 'la carte ajoutée en mémoire est gardée', r['after'])
             eq(r['ev'], [['readonly', False, False], ['readonly', True, False], [None, False, True]], 'événements : démarrage, ajout refusé, retour à la normale')
             pg.close()
             return f"copie de {len(big)} caractères faite une fois sur 4 démarrages, stockage stable à {visits[0]['bytes']} octets"
@@ -569,7 +570,7 @@ def main():
             eq(r, {'injected': 0, 'pwned': 0}, 'rendu html`` sûr')
             pg.close()
 
-        for name, fn in [('migration v1 → v2 (sample_collection.json)', t_migration),
+        for name, fn in [('migration v1 → v3 (sample_collection.json)', t_migration),
                          ('finitions de la v1 revues (normale -> holo)', t_finish_repair),
                          ('import validé (charge d’injection)', t_import_validation),
                          ('fusion export → import', t_merge),

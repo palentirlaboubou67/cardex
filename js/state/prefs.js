@@ -1,6 +1,16 @@
 // Choix d'affichage mémorisés (thème, blocs ouverts, finition du scan…). Clé 'cardex.prefs.v1'.
-// Clés utilisées : theme ('auto'|'light'|'dark'), openBlocs (tableau), sealedLang ('int'|'int+ja'), compact (bool),
-// scanFinish ('normal'…), scanAuto (bool), lastBackupReminder (ms).
+// Propres à l'appareil : jamais dans la sauvegarde de la collection (exportText), relus quand un autre onglet les change.
+// Clés utilisées :
+//   theme ('auto'|'light'|'dark') · openBlocs (ids de blocs) · compact (bool) · sealedLang ('int'|'int+ja'|'ja')
+//   scanFinish ('normal'…) · scanAuto (bool) · scanCam (bool, caméra laissée éteinte) · setListTip (bool)
+//   backupReminder (bool, interrupteur de Réglages) · lastBackupReminder (ms)
+//   v3, étape 1 :
+//   calFollow   [id…] : entrées du calendrier suivies (js/data/calendar.js follow/followed)
+//   calSeen     n : dernier `seq` d'événement du calendrier vu (unseen() compte ceux d'après)
+//   calType     dernier filtre de type de Acheter › Sorties (valeur du paramètre `type` de la route)
+//   investEra   dernière ère choisie dans Investir › Indices (id de bloc de data/sets.json, ex. 'sv')
+//   toolInputs  { idOutil: { champ: valeur } } : dernières saisies des calculateurs (frais, booster, fiscalite)
+// Valeurs : tout ce que JSON sait garder ; get() rend une copie (modifier l'objet rendu ne change pas la préférence).
 const KEY = 'cardex.prefs.v1';
 let data = load();
 const subs = new Set();

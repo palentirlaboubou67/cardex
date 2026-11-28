@@ -1,0 +1,23 @@
+{"v":1,"updated":"2026-11-28",
+ "note":"Prix de référence par type de produit, tenus à la main (SPEC-ETAPE1 §4.4). pp = prix public indicatif de la dernière extension (Règne Delta, ME06) ; constate = prix constaté en magasin. Les deux sources ne concordent pas toujours : les deux sont gardées, chacune avec sa source et sa date. Clés = types de sealed.json, plus tripack (blister de 3 boosters). Aucune valeur n'est estimée.",
+ "labels":{"pp":"prix public indicatif","constate":"prix constaté"},
+ "kinds":{
+  "booster":{
+   "pp":{"eur":5.99,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","src":{"name":"Pokécardex, sujet du calendrier des sorties (mis à jour le 19/11/2026)","url":"https://www.pokecardex.com/","via":"docs/v3/recherches/A-calendar.md §2"}},
+   "constate":{"eur":6.99,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","where":"grandes enseignes (Fnac, Cultura)","src":{"name":"Chocobonplan, prix des produits Règne Delta à la Fnac et chez Cultura","url":"https://www.chocobonplan.com/bons-plans/cartes-a-jouer/cartes-pokemon/etb-pokemon-me06-regne-delta","via":"docs/v3/recherches/E-investor-tools.md §3"}}},
+  "tripack":{
+   "pp":{"eur":17.99,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","src":{"name":"Pokécardex, sujet du calendrier des sorties (mis à jour le 19/11/2026)","url":"https://www.pokecardex.com/","via":"docs/v3/recherches/A-calendar.md §2"}},
+   "constate":{"eur":17.99,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","where":"grandes enseignes (Fnac, Cultura)","src":{"name":"Chocobonplan, prix des produits Règne Delta à la Fnac et chez Cultura","url":"https://www.chocobonplan.com/bons-plans/cartes-a-jouer/cartes-pokemon/etb-pokemon-me06-regne-delta","via":"docs/v3/recherches/E-investor-tools.md §3"}}},
+  "bundle":{
+   "pp":{"eur":35.99,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","src":{"name":"Pokécardex, sujet du calendrier des sorties (mis à jour le 19/11/2026)","url":"https://www.pokecardex.com/","via":"docs/v3/recherches/A-calendar.md §2"}},
+   "constate":{"eur":36,"approx":true,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","where":"grandes enseignes (Fnac, Cultura)","src":{"name":"Chocobonplan, prix des produits Règne Delta à la Fnac et chez Cultura","url":"https://www.chocobonplan.com/bons-plans/cartes-a-jouer/cartes-pokemon/etb-pokemon-me06-regne-delta","via":"docs/v3/recherches/E-investor-tools.md §3"}}},
+  "etb":{
+   "pp":{"eur":55.99,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","src":{"name":"Pokécardex, sujet du calendrier des sorties (mis à jour le 19/11/2026)","url":"https://www.pokecardex.com/","via":"docs/v3/recherches/A-calendar.md §2"}},
+   "constate":{"eur":55.99,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","where":"grandes enseignes (Fnac, Cultura)","src":{"name":"Chocobonplan, prix des produits Règne Delta à la Fnac et chez Cultura","url":"https://www.chocobonplan.com/bons-plans/cartes-a-jouer/cartes-pokemon/etb-pokemon-me06-regne-delta","via":"docs/v3/recherches/E-investor-tools.md §3"}}},
+  "halfbox":{
+   "pp":{"eur":107.82,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","src":{"name":"Pokécardex, sujet du calendrier des sorties (mis à jour le 19/11/2026)","url":"https://www.pokecardex.com/","via":"docs/v3/recherches/A-calendar.md §2"}},
+   "constate":null},
+  "box":{
+   "pp":{"eur":215.64,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","src":{"name":"Pokécardex, sujet du calendrier des sorties (mis à jour le 19/11/2026)","url":"https://www.pokecardex.com/","via":"docs/v3/recherches/A-calendar.md §2"}},
+   "constate":{"eur":239.90,"date":"2026-11-28","basis":"me06","basisName":"Règne Delta","where":"boutique spécialisée (Play-in) ; les grandes enseignes ne vendent pas de display","src":{"name":"Play-in, display de 36 boosters Règne Delta","url":"https://www.play-in.com/fr/produit/674993/display-de-36-boosters-pokemon-mega-evolution-regne-delta-me06-fr","via":"docs/v3/recherches/E-investor-tools.md §3"}}}
+ }}

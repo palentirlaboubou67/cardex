@@ -1,0 +1,33 @@
+{
+  "about": "NAV (v3 étape 1, SPEC-ETAPE1 §3) : les cinq onglets, Decks dans Collection (contrôle segmenté des périodes), Acheter (Sorties provisoire, Scellé catalogue et pistes, Envies), Investir (Portefeuille, Indices et Outils provisoires, Cotes), les écrans provisoires Sortie et Outil, les feuilles ⓘ (avertissement d'Investir), les anciennes adresses redirigées et les pastilles setTabBadge (posées puis retirées).",
+  "steps": [
+    {"name": "nav-collection", "hash": "#/collection/cartes", "wait": 800},
+    {"name": "nav-decks", "hash": "#/collection/decks", "wait": 1200},
+    {"name": "nav-decks-passees", "hash": "#/collection/decks?periode=passees", "wait": 1500},
+    {"name": "nav-deck", "hash": "#/deck/1months-284", "wait": 1500},
+    {"name": "nav-acheter-sorties", "hash": "#/acheter/sorties", "wait": 600},
+    {"name": "nav-acheter-info", "hash": "#/acheter/sorties", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "nav-acheter-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "nav-acheter-scelle", "hash": "#/acheter/scelle", "wait": 1500},
+    {"name": "nav-acheter-pistes", "hash": "#/acheter/scelle?vue=pistes", "wait": 1500},
+    {"name": "nav-acheter-envies", "hash": "#/acheter/envies", "wait": 800},
+    {"name": "nav-sortie", "hash": "#/sortie/me07", "wait": 400},
+    {"name": "nav-produit", "hash": "#/produit/719691", "wait": 1200},
+    {"name": "nav-investir-portefeuille", "hash": "#/investir/portefeuille", "wait": 1000},
+    {"name": "nav-investir-indices", "hash": "#/investir/indices", "wait": 400},
+    {"name": "nav-investir-cotes", "hash": "#/investir/cotes", "wait": 1200},
+    {"name": "nav-investir-outils", "hash": "#/investir/outils", "wait": 400},
+    {"name": "nav-investir-info", "hash": "#/investir/outils", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "nav-investir-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "nav-outil-frais", "hash": "#/outil/frais", "wait": 400},
+    {"name": "nav-outil-booster", "hash": "#/outil/booster", "wait": 400},
+    {"name": "nav-outil-fiscalite", "hash": "#/outil/fiscalite", "wait": 400},
+    {"name": "nav-ancien-marche-cotes", "hash": "#/marche/cotes", "wait": 800},
+    {"name": "nav-ancien-mon-scelle", "hash": "#/marche/mon-scelle", "wait": 600},
+    {"name": "nav-ancien-scelle", "hash": "#/marche/scelle?vue=catalogue&type=etb", "wait": 1000},
+    {"name": "nav-ancien-decks", "hash": "#/decks/passees?saison=1415", "wait": 1500},
+    {"name": "nav-ancien-wishlist", "hash": "#wishlist", "wait": 600},
+    {"name": "nav-pastilles", "hash": "#/acheter/sorties", "actions": [["eval", "() => { window.__cardex.setTabBadge('buy', 'sorties', true, 'nouvelle sortie annoncée'); window.__cardex.setTabBadge('buy', 'envies', true, 'une envie est dans ta fourchette'); window.__cardex.setTabBadge('invest', 'indices', true, 'essai'); }"], ["wait", 300]]},
+    {"name": "nav-pastilles-retirees", "actions": [["eval", "() => { window.__cardex.setTabBadge('buy', 'sorties', false); window.__cardex.setTabBadge('buy', 'envies', false); window.__cardex.setTabBadge('invest', 'indices', false); }"], ["wait", 300]]}
+  ]
+}

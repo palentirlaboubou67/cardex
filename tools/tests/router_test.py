@@ -10,9 +10,13 @@ pose aussi ses parents (carte → série → Séries), donc le Retour système d
 revient d'abord à Séries, puis à Collection (scénario 19 en deux temps).
 Ajoute : feuilles (Retour, Échap, ✕, fond, navigation depuis une feuille, rechargement), setParams, cache des vues,
 focus et titre, onglet actif, collection vide (Scanner au départ), liens vers la racine d'un autre onglet ; puis la
-coquille : thème (forcé avant le premier affichage, Réglages), pastille du Marché (WishDB), tuile corrigée en place
+coquille : thème (forcé avant le premier affichage, Réglages), pastille d'Acheter (WishDB), tuile corrigée en place
 et « Annuler », mise à jour de l'appli (« Nouvelle version disponible · Recharger », service worker servi avec une
 autre VERSION par le serveur du test), message si main.js ne se charge pas.
+v3 (SPEC-ETAPE1 §3, scénarios 100 et plus) : onglets Acheter et Investir, Decks dans Collection (contrôle segmenté des
+périodes), appui sur l'onglet actif, liens profonds #/sortie, #/outil et #/produit ouverts depuis les deux onglets,
+chaque redirection des anciennes adresses (lien profond, hash tapé, router.go, lien cliqué), piles de la version
+précédente gardées dans sessionStorage (adaptées ou oubliées, jamais d'erreur), pastilles setTabBadge.
 Les images et l'API TCGdex sont coupées (tests rapides et sans réseau). Code de sortie 1 si un scénario échoue.
 """
 import argparse
@@ -176,18 +180,18 @@ def run(base, headed):
 
         # 7–9 l'onglet possède sa pile, même quand elle finit sur une carte
         p = page()
-        tab(p, "series"); js_click(p, SET_LINK); js_click(p, CARD_LINK); tab(p, "market")
-        check("7 Séries>série>carte, puis Marché", p, hash="#/marche/cotes", last="#/marche/cotes|market", tab="market")
+        tab(p, "series"); js_click(p, SET_LINK); js_click(p, CARD_LINK); tab(p, "buy")
+        check("7 Séries>série>carte, puis Acheter", p, hash="#/acheter/sorties", last="#/acheter/sorties|buy", tab="buy")
         tab(p, "series"); check("8 retour sur Séries : la carte est retrouvée", p, hash="#/carte/sv03.5-025", last="#/carte/sv03.5-025|series", tab="series")
-        tab(p, "collection"); tab(p, "market")
-        check("9 Collection puis Marché : racine du Marché", p, hash="#/marche/cotes", last="#/marche/cotes|market")
+        tab(p, "collection"); tab(p, "buy")
+        check("9 Collection puis Acheter : racine d'Acheter", p, hash="#/acheter/sorties", last="#/acheter/sorties|buy")
         p.close()
 
         # 10–11 deux appuis dans la même image
         p = page(); tab(p, "series"); js_click(p, SET_LINK)
-        p.evaluate("""() => { document.querySelector('.tabbar [data-tab="market"]').click(); document.querySelector('.tabbar [data-tab="collection"]').click(); }""")
+        p.evaluate("""() => { document.querySelector('.tabbar [data-tab="buy"]').click(); document.querySelector('.tabbar [data-tab="collection"]').click(); }""")
         settle(p, 300)
-        check("10 Marché + Collection dans la même image : reste dans l'appli", p, hash="#/marche/cotes", tab="market")
+        check("10 Acheter + Collection dans la même image : reste dans l'appli", p, hash="#/acheter/sorties", tab="buy")
         p.close()
         p = page(); tab(p, "series"); js_click(p, SET_LINK)
         p.evaluate("() => { const b = document.querySelector('.appbar .back'); b.click(); b.click(); }")
@@ -208,7 +212,7 @@ def run(base, headed):
         p = page(); tab(p, "series"); js_click(p, SET_LINK); js_click(p, CARD_LINK)
         p.reload(); p.wait_for_function("() => window.__cardex && document.documentElement.classList.contains('ready')"); settle(p, 100)
         check("14 rechargement à la profondeur 2 : onglet gardé", p, hash="#/carte/sv03.5-025", last="#/carte/sv03.5-025|series", tab="series")
-        tab(p, "market"); tab(p, "series")
+        tab(p, "invest"); tab(p, "series")
         check("15 après rechargement, mémoire de l'onglet retrouvée", p, hash="#/carte/sv03.5-025", last="#/carte/sv03.5-025|series")
         sys_back(p); check("16 Retour -> série", p, hash="#/serie/sv03.5")
         p.close()
@@ -221,7 +225,7 @@ def run(base, headed):
         sys_back(p); check("19b Retour système -> Collection", p, hash="#/collection/cartes", tab="collection")
         p.close()
         p = page("#wishlist")
-        check("20 ancien lien #wishlist -> Envies", p, hash="#/marche/envies", last="#/marche/envies|market", tab="market")
+        check("20 ancien lien #wishlist -> Envies (Acheter)", p, hash="#/acheter/envies", last="#/acheter/envies|buy", tab="buy")
         p.close()
 
         # 21–23 feuille + Retour, carte -> Pokémon dans la pile de Séries
@@ -326,8 +330,8 @@ def run(base, headed):
 
         # hash venu de l'extérieur vers la racine d'un autre onglet (notification), lien vers la racine d'un autre onglet
         p = page(); tab(p, "series"); js_click(p, SET_LINK)
-        p.evaluate("() => { location.hash = '#/decks/actuelle'; }"); settle(p, 300)
-        check("39 hash externe vers la racine d'un autre onglet : change d'onglet", p, hash="#/decks/actuelle", tab="decks", last="#/decks/actuelle|decks")
+        p.evaluate("() => { location.hash = '#/investir/cotes'; }"); settle(p, 300)
+        check("39 hash externe vers la racine d'un autre onglet : change d'onglet", p, hash="#/investir/cotes", tab="invest", last="#/investir/cotes|invest")
         sys_back(p); check("39b Retour -> Collection", p, hash="#/collection/cartes")
         p.close()
         p = page("#/scanner")
@@ -347,6 +351,7 @@ def run(base, headed):
         c.close()
         shell(b, base, sample, errs)
         fixes(b, base, sample, errs)
+        v3(b, base, sample, errs)
         b.close()
 
     print("erreurs JavaScript :", errs or "aucune")
@@ -390,7 +395,7 @@ def shell(b, base, sample, errs):
     rec("52 Réglages › Auto (suit le système)", s["t"] == "auto" and s["m"] == "#f6f6f7,#0e0e11" and s["bg"] == "rgb(246, 246, 247)", s)
     c.close()
 
-    # pastille du Marché : une envie dans sa fourchette (WishDB), puis retirée
+    # pastille d'Acheter : une envie dans sa fourchette (WishDB), puis retirée
     c = ctx()
     p = c.new_page(); p.on("pageerror", lambda e: errs.append(str(e)))
     p.goto(base); ready(p)
@@ -398,12 +403,12 @@ def shell(b, base, sample, errs):
     p.evaluate("""() => window.WishDB.put({ key: 'sv03.5-025|normal', id: 'sv03.5-025', v: 2, name: 'Pikachu', setName: '151', setId: 'sv03.5',
         localId: '025', image: '', variant: 'normal', min: 0, max: 1, low: 0.2, trend: 0.25, checkedAt: Date.now(), inRange: true, createdAt: Date.now() })""")
     p.wait_for_timeout(400)
-    s = p.evaluate("() => { const t = document.querySelector('.tabbar [data-tab=market]'); return { bdg: !t.querySelector('.bdg').hidden, name: t.textContent.replace(/\\s+/g, ' ').trim() }; }")
-    rec("53 envie dans sa fourchette -> pastille sur Marché", s["bdg"] and "fourchette" in s["name"], s)
-    tab(p, "market"); js_click(p, 'main .ptabs a[href="#/marche/envies"]')
-    rec("54 point sur l'onglet Envies", p.evaluate("!!document.querySelector('#v-market .ptabs a[href=\"#/marche/envies\"] .dot')"))
+    s = p.evaluate("() => { const t = document.querySelector('.tabbar [data-tab=buy]'); return { bdg: !t.querySelector('.bdg').hidden, name: t.textContent.replace(/\\s+/g, ' ').trim() }; }")
+    rec("53 envie dans sa fourchette -> pastille sur Acheter", s["bdg"] and "fourchette" in s["name"], s)
+    tab(p, "buy"); js_click(p, 'main .ptabs a[href="#/acheter/envies"]')
+    rec("54 point sur l'onglet Envies", p.evaluate("!!document.querySelector('#v-buy .ptabs a[href=\"#/acheter/envies\"] .dot')"))
     p.evaluate("() => window.WishDB.del('sv03.5-025|normal')"); p.wait_for_timeout(400)
-    s = p.evaluate("() => ({ bdg: !document.querySelector('.tabbar [data-tab=market] .bdg').hidden, dot: !!document.querySelector('#v-market .ptabs .dot') })")
+    s = p.evaluate("() => ({ bdg: !document.querySelector('.tabbar [data-tab=buy] .bdg').hidden, dot: !!document.querySelector('#v-buy .ptabs .dot') })")
     rec("55 envie retirée -> plus de pastille", not s["bdg"] and not s["dot"], s)
     c.close()
 
@@ -507,14 +512,14 @@ def fixes(b, base, sample, errs):
     s = p.evaluate(bar)
     rec("71 puis une autre série et Retour : Séries sans ← (cache sain)", s["hash"] == "#/series" and s["title"] == "Séries" and not s["back"], s)
     DELAY.update(re=r"/data/sets/sv02\.json", ms=1500)
-    p.evaluate("() => { window.__cardex.router.go('#/carte/sv02-001'); setTimeout(() => document.querySelector('.tabbar [data-tab=\"market\"]').click(), 250); }")
+    p.evaluate("() => { window.__cardex.router.go('#/carte/sv02-001'); setTimeout(() => document.querySelector('.tabbar [data-tab=\"buy\"]').click(), 250); }")
     p.wait_for_timeout(2600); settle(p)
     s = p.evaluate(bar)
-    rec("72 fiche lente, onglet Marché avant la fin : barre du Marché intacte", s["hash"] == "#/marche/cotes" and s["title"] == "Marché" and not s["back"], s)
+    rec("72 fiche lente, onglet Acheter avant la fin : barre d'Acheter intacte", s["hash"] == "#/acheter/sorties" and s["title"] == "Acheter" and not s["back"], s)
     DELAY.update(re=None, ms=0)
     tab(p, "series"); p.wait_for_timeout(300); settle(p)
     s = p.evaluate(bar)
-    rec("73 retour sur Séries : la fiche abandonnée est refaite (titre de la carte, ←)", s["hash"] == "#/carte/sv02-001" and s["back"] and s["title"] not in ("Carte", "Marché", ""), s)
+    rec("73 retour sur Séries : la fiche abandonnée est refaite (titre de la carte, ←)", s["hash"] == "#/carte/sv02-001" and s["back"] and s["title"] not in ("Carte", "Acheter", ""), s)
     c.close()
 
     # 74–77 feuille ouverte + lien vers la racine d'un autre onglet, puis Retour ; « Voir » d'un toast ; onglet actif
@@ -527,10 +532,10 @@ def fixes(b, base, sample, errs):
     sys_back(p); s = p.evaluate(bar)
     rec("75 puis Retour -> Collection (écran et adresse d'accord)", s["hash"] == "#/collection/cartes" and s["vis"] == "v-collection" and s["title"] == "Collection", s)
     p.evaluate("""() => { window.__cardex.sheet.infoSheet('Info', 'texte');
-        window.__cardex.toast('Pikachu est dans ta fourchette', { action: 'Voir', onAction: () => window.__cardex.router.openRoot('#/marche/envies') }); }""")
+        window.__cardex.toast('Pikachu est dans ta fourchette', { action: 'Voir', onAction: () => window.__cardex.router.openRoot('#/acheter/envies') }); }""")
     settle(p, 300); p.click(".toast .act"); settle(p, 400)
     s = p.evaluate(bar)
-    rec("76 « Voir » d'un toast pendant une feuille : Envies, feuille fermée", s["hash"] == "#/marche/envies" and s["vis"] == "v-market" and not s["dlg"], s)
+    rec("76 « Voir » d'un toast pendant une feuille : Envies, feuille fermée", s["hash"] == "#/acheter/envies" and s["vis"] == "v-buy" and not s["dlg"], s)
     sys_back(p); s = p.evaluate(bar)
     rec("76b puis Retour -> Collection", s["hash"] == "#/collection/cartes" and s["vis"] == "v-collection", s)
     tab(p, "series"); go(p, "#/serie/sv03.5")
@@ -542,10 +547,10 @@ def fixes(b, base, sample, errs):
 
     # 78–80 hash ancien ou inconnu tapé
     c = ctx(); p = page(c)
-    tab(p, "market")
+    tab(p, "buy")
     p.evaluate("() => { location.hash = '#wishlist'; }"); settle(p, 300)
     s = p.evaluate(bar)
-    rec("78 #wishlist tapé pendant le Marché -> Envies, pas d'entrée en plus", s["hash"] == "#/marche/envies" and s["d"] == 0, s)
+    rec("78 #wishlist tapé pendant Acheter -> Envies, pas d'entrée en plus", s["hash"] == "#/acheter/envies" and s["d"] == 0, s)
     sys_back(p); s = p.evaluate(bar)
     rec("78b puis Retour -> Collection", s["hash"] == "#/collection/cartes", s)
     tab(p, "series")
@@ -603,7 +608,7 @@ def fixes(b, base, sample, errs):
     # 89–90 messages d'erreur : module absent / erreur dans la vue ; 91 une vue sans onChange n'est pas redessinée
     c = ctx()
     c.route(re.compile(r".*/js/views/deck\.js$"), lambda r: r.fulfill(status=404, body="absent"))
-    p = page(c, "#/decks/actuelle")
+    p = page(c, "#/collection/decks")
     go(p, "#/deck/1")
     txt = p.evaluate("() => document.querySelector('#v-deck').innerText")
     rec("89 module de vue absent : « Un fichier de l’appli n’a pas pu être chargé »", "pas pu être chargé" in txt and "Réessayer" in txt, " ".join(txt.split())[:80])
@@ -641,6 +646,312 @@ def fixes(b, base, sample, errs):
         rec(f"92 {h} : premier contenu sans attendre la table des images", ms is not None and ms < limit, f"{ms} ms")
         c.close()
     DELAY.update(re=None, ms=0)
+
+
+def v3(b, base, sample, errs):
+    """SPEC-ETAPE1 §3 : onglets Acheter et Investir, Decks dans Collection, liens profonds, redirections des anciennes
+    adresses, piles gardées par la version précédente, pastilles des onglets (setTabBadge)."""
+    seed = "try { if (!localStorage.getItem('cardex.collection.v1')) localStorage.setItem('cardex.collection.v1', %s); localStorage.setItem('cardex.wishCheck.v1', String(Date.now())); } catch (e) {}" % json.dumps(json.dumps(sample))
+
+    def ctx(**kw):
+        c = b.new_context(viewport={"width": 390, "height": 844}, locale="fr-FR", service_workers="block", **kw)
+        c.route(BLOCK, lambda r: r.abort())
+        c.add_init_script(seed)
+        return c
+
+    def page(c, h=""):
+        p = c.new_page()
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.goto(base + h)
+        p.wait_for_function("() => window.__cardex && document.documentElement.classList.contains('ready')", timeout=20000)
+        settle(p, 100)
+        return p
+
+    def ready(p):
+        p.wait_for_function("() => window.__cardex && document.documentElement.classList.contains('ready')", timeout=20000)
+        settle(p, 150)
+
+    def ck(label, p, **want):
+        return check(label, p, **want)
+
+    # 100 la barre d'onglets : cinq onglets, dans l'ordre, avec leurs racines ; ni Marché ni Decks
+    c = ctx(); p = page(c)
+    s = p.evaluate("""() => [...document.querySelectorAll('.tabbar .tab')].map(a => [a.dataset.tab, a.getAttribute('href'), a.querySelector('.lb').textContent, !!a.querySelector('svg.i > *')])""")
+    rec("100 onglets : Collection · Séries · Scanner · Acheter · Investir", s == [
+        ["collection", "#/collection/cartes", "Collection", True], ["series", "#/series", "Séries", True], ["scan", "#/scanner", "Scanner", True],
+        ["buy", "#/acheter/sorties", "Acheter", True], ["invest", "#/investir/portefeuille", "Investir", True]], s)
+    tab(p, "buy"); ck("100b Acheter : racine Sorties, sans ←", p, hash="#/acheter/sorties", tab="buy", back=False, last="#/acheter/sorties|buy", title="Acheter · Cardex")
+    tab(p, "invest"); ck("100c Investir : racine Portefeuille, sans ←", p, hash="#/investir/portefeuille", tab="invest", back=False, last="#/investir/portefeuille|invest", title="Investir · Cardex")
+    s = p.evaluate("() => [...document.querySelectorAll('#v-invest .ptabs a')].map(a => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])")
+    rec("100d sous-onglets d'Investir : Portefeuille · Indices · Cotes · Outils", [x[0] for x in s] == ["Portefeuille", "Indices", "Cotes", "Outils"] and s[0][2] == "page", s)
+    tab(p, "buy")
+    s = p.evaluate("() => [...document.querySelectorAll('#v-buy .ptabs a')].map(a => [a.textContent, a.getAttribute('href')])")
+    rec("100e sous-onglets d'Acheter : Sorties · Scellé · Envies", [x[0] for x in s] == ["Sorties", "Scellé", "Envies"], s)
+    len0 = st(p)["len"]
+    js_click(p, '#v-buy .ptabs a[href="#/acheter/envies"]')
+    s = ck("100f sous-onglet Envies : remplacement (pas de nouvelle entrée)", p, hash="#/acheter/envies", tab="buy", back=False)
+    rec("100g history.length inchangé", s["len"] == len0, f"{len0} -> {s['len']}")
+    tab(p, "collection")
+    s = p.evaluate("() => [...document.querySelectorAll('#v-collection .ptabs a')].map(a => a.textContent)")
+    rec("100h Collection : Cartes · Pokédex · Doubles · Succès · Decks", s == ["Cartes", "Pokédex", "Doubles", "Succès", "Decks"], s)
+    c.close()
+
+    # 101 Decks dans Collection : même rangée d'onglets, contrôle segmenté des périodes, période retrouvée
+    c = ctx(); p = page(c)
+    len0 = st(p)["len"]
+    js_click(p, '#v-collection .ptabs a[href="#/collection/decks"]')
+    s = ck("101 Collection › Decks : racine (sans ←), onglet Collection", p, hash="#/collection/decks", tab="collection", back=False, last="#/collection/decks|collection")
+    rec("101b remplacement (pas de nouvelle entrée)", s["len"] == len0, f"{len0} -> {s['len']}")
+    s = p.evaluate("""() => ({ tabs: [...document.querySelectorAll('#v-decks .ptabs a')].map(a => [a.textContent, a.getAttribute('aria-current')]),
+        seg: [...document.querySelectorAll('#v-decks .seg a')].map(a => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]) })""")
+    rec("101c rangée de Collection (Decks courant) puis Méta actuelle · Saisons passées",
+        [t[0] for t in s["tabs"]] == ["Cartes", "Pokédex", "Doubles", "Succès", "Decks"] and s["tabs"][4][1] == "page"
+        and [x[0] for x in s["seg"]] == ["Méta actuelle", "Saisons passées"] and s["seg"][0][2] == "page" and s["seg"][1][1] == "#/collection/decks?periode=passees", s)
+    js_click(p, '#v-decks .seg a[href="#/collection/decks?periode=passees"]')
+    s = ck("101d Saisons passées : ?periode=passees, sans nouvelle entrée", p, hash="#/collection/decks?periode=passees", back=False, tab="collection")
+    rec("101e history.length inchangé", s["len"] == len0, f"{len0} -> {s['len']}")
+    js_click(p, '#v-decks .ptabs a[href="#/collection/cartes"]')
+    ck("101f Decks -> Cartes par la rangée", p, hash="#/collection/cartes", last="#/collection/cartes|collection")
+    href = p.evaluate("() => document.querySelector('#v-collection .ptabs a[data-sec=\"decks\"]').getAttribute('href')")
+    rec("101g l'onglet Decks rouvre la période choisie", href == "#/collection/decks?periode=passees", href)
+    js_click(p, '#v-collection .ptabs a[data-sec="decks"]')
+    ck("101h retour sur Decks : Saisons passées", p, hash="#/collection/decks?periode=passees", last="#/collection/decks?periode=passees|collection")
+    go(p, "#/deck/1")
+    ck("101i page d'un deck : ← , onglet Collection", p, hash="#/deck/1", tab="collection", back=True)
+    back_arrow(p); ck("101j ← -> Decks (Saisons passées)", p, hash="#/collection/decks?periode=passees", back=False)
+    p.reload(); ready(p)
+    ck("101k rechargement : Decks, période gardée", p, hash="#/collection/decks?periode=passees", tab="collection", back=False)
+    ok = p.evaluate("() => document.querySelector('#v-decks .seg a[aria-current=\"page\"]')?.textContent") == "Saisons passées"
+    rec("101l rechargement : Saisons passées sélectionnée", ok)
+    c.close()
+    c = ctx(); p = page(c, "#/deck/1")
+    ck("101m lien profond vers un deck : Collection, ←", p, hash="#/deck/1", tab="collection", back=True)
+    back_arrow(p); ck("101n ← -> #/collection/decks", p, hash="#/collection/decks", back=False)
+    c.close()
+
+    # 102 appui sur l'onglet actif : retour à sa racine (pile vidée), puis haut de page
+    c = ctx(); p = page(c)
+    tab(p, "buy"); js_click(p, '#v-buy .ptabs a[href="#/acheter/scelle"]')
+    go(p, "#/produit/719691")
+    ck("102 Acheter › Scellé > produit", p, hash="#/produit/719691", tab="buy", back=True, last="#/produit/719691|buy")
+    tab(p, "buy"); ck("102b appui sur Acheter -> Scellé (racine de la pile), sans ←", p, hash="#/acheter/scelle", tab="buy", back=False)
+    rec("102c profondeur 0", (st(p).get("state") or {}).get("d") == 0, st(p).get("state"))
+    tab(p, "invest"); go(p, "#/outil/frais")
+    ck("102d Investir > outil Frais de vente", p, hash="#/outil/frais", tab="invest", back=True, title="Frais de vente · Cardex")
+    go(p, "#/carte/sv03.5-025")
+    ck("102e puis une carte : reste dans Investir", p, hash="#/carte/sv03.5-025", tab="invest", back=True)
+    tab(p, "invest"); ck("102f appui sur Investir -> Portefeuille", p, hash="#/investir/portefeuille", tab="invest", back=False)
+    tab(p, "collection"); js_click(p, '#v-collection .ptabs a[href="#/collection/decks"]'); go(p, "#/deck/1")
+    tab(p, "collection"); ck("102g appui sur Collection depuis un deck -> Decks", p, hash="#/collection/decks", tab="collection", back=False)
+    scroll(p, 600); tab(p, "collection"); p.wait_for_timeout(700)
+    ck("102h appui sur l'onglet actif à la racine -> haut de page", p, hash="#/collection/decks", y=0)
+    c.close()
+
+    # 103 liens profonds : parent dessous, puis la destination de départ
+    for h, tb, parent, title in (("#/sortie/me07", "buy", "#/acheter/sorties", "Sortie · Cardex"),
+                                 ("#/outil/frais", "invest", "#/investir/outils", "Frais de vente · Cardex"),
+                                 ("#/outil/booster", "invest", "#/investir/outils", "Prix par booster · Cardex"),
+                                 ("#/outil/fiscalite", "invest", "#/investir/outils", "Fiscalité · Cardex"),
+                                 ("#/produit/719691", "buy", "#/acheter/scelle", None)):
+        c = ctx(); p = page(c, h)
+        want = {"hash": h, "tab": tb, "back": True, "last": f"{h}|{tb}"}
+        if title:
+            want["title"] = title
+        ck(f"103 lien profond {h} : onglet {tb}, ←", p, **want)
+        back_arrow(p); ck(f"103b ← -> {parent}", p, hash=parent, tab=tb, back=False)
+        sys_back(p); ck("103c Retour -> Collection", p, hash="#/collection/cartes", tab="collection")
+        c.close()
+
+    # 104 #/sortie, #/outil, #/produit ouverts depuis les deux onglets : la page reste dans l'onglet d'où on l'ouvre
+    c = ctx(); p = page(c)
+    for tb, root in (("buy", "#/acheter/sorties"), ("invest", "#/investir/portefeuille")):
+        for h in ("#/sortie/me07", "#/outil/frais", "#/produit/719691"):
+            tab(p, tb)
+            if st(p)["hash"] != root:
+                tab(p, tb)
+            go(p, h)
+            ck(f"104 {h} depuis {tb} : reste dans {tb}", p, hash=h, tab=tb, back=True, last=f"{h}|{tb}")
+            sys_back(p); ck(f"104b Retour -> {root}", p, hash=root, tab=tb, back=False)
+    tab(p, "invest"); js_click(p, '#v-invest .ptabs a[href="#/investir/cotes"]')
+    p.wait_for_selector('#v-invest a.row[href^="#/carte/"]', state="attached")
+    js_click(p, '#v-invest a.row[href^="#/carte/"]')
+    s = ck("104c Investir › Cotes > carte : reste dans Investir", p, tab="invest", back=True)
+    rec("104d (une fiche carte)", s["hash"].startswith("#/carte/"), s["hash"])
+    sys_back(p); ck("104e Retour -> Cotes", p, hash="#/investir/cotes", tab="invest")
+    c.close()
+
+    # 105 redirections : la fonction, puis chaque ancienne adresse ouverte par lien profond
+    c = ctx(); p = page(c)
+    cases = [("#/marche/cotes", "#/investir/cotes"), ("#/marche/cotes?filtre=baisse", "#/investir/cotes?filtre=baisse"),
+             ("#/marche/mon-scelle", "#/investir/portefeuille"), ("#/marche/envies", "#/acheter/envies"), ("#wishlist", "#/acheter/envies"),
+             ("#/marche/scelle?vue=pistes", "#/investir/indices"), ("#/marche/scelle?vue=pistes&langue=ja", "#/investir/indices"),
+             ("#/marche/scelle", "#/acheter/scelle"), ("#/marche/scelle?vue=catalogue&type=etb&tri=prix", "#/acheter/scelle?type=etb&tri=prix"),
+             ("#/marche/scelle?q=151&vue=catalogue", "#/acheter/scelle?q=151"),
+             ("#/decks/actuelle", "#/collection/decks"), ("#/decks/actuelle?q=lugia&tri=prix", "#/collection/decks?q=lugia&tri=prix"),
+             ("#/decks/passees", "#/collection/decks?periode=passees"),
+             ("#/decks/passees?saison=1415&tri=prix", "#/collection/decks?periode=passees&saison=1415&tri=prix"),
+             ("#/series?q=x", "#/series?q=x"), ("#/carte/sv03.5-025", "#/carte/sv03.5-025"), ("#/nimporte", "#/nimporte")]
+    got = p.evaluate("cs => cs.map(([a]) => window.__cardex.router.redirect(a))", cases)
+    bad = [(a, w, g) for (a, w), g in zip(cases, got) if g != w]
+    rec("105 redirect() : 14 anciennes adresses, paramètres gardés (vue retirée), le reste inchangé", not bad, bad)
+    c.close()
+    tabs_of = {"#/investir/cotes": "invest", "#/investir/portefeuille": "invest", "#/acheter/envies": "buy", "#/investir/indices": "invest",
+               "#/acheter/scelle?type=etb&tri=prix": "buy", "#/collection/decks": "collection", "#/collection/decks?periode=passees&saison=1415&tri=prix": "collection"}
+    for old, new in (("#/marche/cotes", "#/investir/cotes"), ("#/marche/mon-scelle", "#/investir/portefeuille"), ("#/marche/envies", "#/acheter/envies"),
+                     ("#wishlist", "#/acheter/envies"), ("#/marche/scelle?vue=pistes", "#/investir/indices"),
+                     ("#/marche/scelle?vue=catalogue&type=etb&tri=prix", "#/acheter/scelle?type=etb&tri=prix"),
+                     ("#/decks/actuelle", "#/collection/decks"), ("#/decks/passees?saison=1415&tri=prix", "#/collection/decks?periode=passees&saison=1415&tri=prix")):
+        c = ctx(); p = page(c, old)
+        ck(f"105b lien profond {old}", p, hash=new, tab=tabs_of[new], back=False, last=f"{new}|{tabs_of[new]}")
+        if tabs_of[new] != "collection":
+            sys_back(p); ck("105c Retour -> Collection", p, hash="#/collection/cartes", tab="collection")
+        c.close()
+    # hash tapé (hors routeur), router.go, lien cliqué, message 'navigate' du service worker
+    c = ctx(); p = page(c)
+    tab(p, "series")
+    p.evaluate("() => { location.hash = '#/marche/mon-scelle'; }"); settle(p, 300)
+    ck("105d #/marche/mon-scelle tapé depuis Séries -> Investir › Portefeuille", p, hash="#/investir/portefeuille", tab="invest", back=False)
+    rec("105e profondeur 0", (st(p).get("state") or {}).get("d") == 0, st(p).get("state"))
+    sys_back(p); ck("105f Retour -> Collection", p, hash="#/collection/cartes", tab="collection")
+    tab(p, "series"); js_click(p, SET_LINK)
+    p.evaluate("() => { location.hash = '#/decks/passees'; }"); settle(p, 300)
+    ck("105g #/decks/passees tapé depuis une série -> Collection › Decks", p, hash="#/collection/decks?periode=passees", tab="collection", back=False)
+    tab(p, "series"); go(p, "#/marche/envies")
+    ck("105h router.go(#/marche/envies) depuis Séries : Envies empilée", p, hash="#/acheter/envies", tab="series", back=True)
+    sys_back(p)
+    p.evaluate("""() => { const a = document.createElement('a'); a.href = '#/marche/scelle?vue=catalogue&type=etb'; a.id = 'oldlnk'; a.textContent = 'x'; document.querySelector('main .view:not([hidden])').appendChild(a); }""")
+    js_click(p, "#oldlnk")
+    ck("105i lien <a href=#/marche/scelle…> -> Acheter › Scellé (onglet changé)", p, hash="#/acheter/scelle?type=etb", tab="buy", back=False)
+    rec("105j catalogue affiché, puce du type choisie", p.evaluate("() => !document.querySelector('#v-buy .mk-cat').hidden && document.querySelector('#v-buy .mk-cchips [aria-pressed=\"true\"]')?.dataset.type") == "etb")
+    c.close()
+
+    # 106 piles gardées par la version précédente (sessionStorage 'cardex.nav' + entrées d'historique) : rechargement
+    def old_session(p, entries, nav):
+        p.evaluate("""([entries, nav]) => {
+            history.replaceState(entries[0][0], '', entries[0][1]);
+            for (const [s, h] of entries.slice(1)) history.pushState(s, '', h);
+            sessionStorage.setItem('cardex.nav', typeof nav === 'string' ? nav : JSON.stringify(nav)); }""", [entries, nav])
+        p.reload(); ready(p)
+
+    c = ctx(); p = page(c)
+    n_err = len(errs)
+    old_session(p, [[{"d": 0, "y": 0, "t": "collection", "base": 1}, "#/collection/cartes"],
+                    [{"d": 0, "y": 0, "t": "market"}, "#/marche/cotes?filtre=baisse"],
+                    [{"d": 1, "y": 0, "from": "#/marche/cotes?filtre=baisse", "t": "market"}, "#/carte/sv03.5-025"]],
+                {"stack": ["#/marche/cotes?filtre=baisse", "#/carte/sv03.5-025"], "ys": [0, 0], "tab": "market",
+                 "memory": {"decks": {"s": ["#/decks/passees?saison=1415", "#/deck/1"], "y": [0, 0]},
+                            "series": {"s": ["#/series", "#/serie/sv03.5"], "y": [0, 0]}, "collection": {"s": ["#/collection/cartes"], "y": [0]}}})
+    ck("106 ancienne pile du Marché (Cotes > carte) rechargée : la carte, onglet Investir", p, hash="#/carte/sv03.5-025", tab="invest", back=True)
+    sys_back(p); ck("106b Retour -> Investir › Cotes (adresse de l'entrée corrigée)", p, hash="#/investir/cotes?filtre=baisse", tab="invest", back=False, last="#/investir/cotes?filtre=baisse|invest")
+    sys_back(p); ck("106c Retour -> Collection", p, hash="#/collection/cartes", tab="collection")
+    tab(p, "series"); ck("106d Séries : pile gardée retrouvée", p, hash="#/serie/sv03.5", tab="series")
+    tab(p, "invest"); ck("106e Investir : sa pile", p, hash="#/investir/cotes?filtre=baisse", tab="invest")
+    nav = p.evaluate("() => JSON.parse(sessionStorage.getItem('cardex.nav'))")
+    rec("106f pile enregistrée : plus d'onglet ni d'adresse anciens", not any(k in ("market", "decks") for k in nav.get("memory", {}))
+        and nav.get("tab") in ("collection", "series", "scan", "buy", "invest")
+        and not any("/marche/" in h or "/decks/" in h for m in nav.get("memory", {}).values() for h in m["s"]) and not any("/marche/" in h for h in nav["stack"]), nav)
+    rec("106g aucune erreur JavaScript", len(errs) == n_err, errs[n_err:])
+    c.close()
+
+    c = ctx(); p = page(c)
+    n_err = len(errs)
+    old_session(p, [[{"d": 0, "y": 0, "t": "collection", "base": 1}, "#/collection/cartes"],
+                    [{"d": 0, "y": 0, "t": "decks"}, "#/decks/passees?saison=1415"],
+                    [{"d": 1, "y": 0, "from": "#/decks/passees?saison=1415", "t": "decks"}, "#/deck/1"]],
+                {"stack": ["#/decks/passees?saison=1415", "#/deck/1"], "ys": [0, 0], "tab": "decks",
+                 "memory": {"market": {"s": ["#/marche/envies", "#/carte/sv03.5-025"], "y": [0, 0]}}})
+    ck("106h ancienne pile de Decks rechargée : le deck, onglet Collection", p, hash="#/deck/1", tab="collection", back=True)
+    back_arrow(p); ck("106i ← -> Collection › Decks (Saisons passées)", p, hash="#/collection/decks?periode=passees&saison=1415", tab="collection", back=False)
+    tab(p, "buy"); ck("106j Acheter : l'ancienne pile du Marché (Envies > carte) retrouvée", p, hash="#/carte/sv03.5-025", tab="buy", back=True)
+    sys_back(p); ck("106k Retour -> Envies", p, hash="#/acheter/envies", tab="buy")
+    rec("106l aucune erreur JavaScript", len(errs) == n_err, errs[n_err:])
+    c.close()
+
+    c = ctx(); p = page(c)
+    n_err = len(errs)
+    old_session(p, [[{"d": 0, "y": 0, "t": "collection", "base": 1}, "#/collection/cartes"],
+                    [{"d": 0, "y": 0, "t": "market"}, "#/marche/zzz"],
+                    [{"d": 2, "y": "x", "t": "market"}, "#/marche/mon-scelle"]],
+                '{"stack": [5, null, "#/zzz"], "ys": "non", "tab": 7, "memory": {"market": 3, "x": {"s": "abc"}, "series": {"s": [null, "#/serie/sv03.5"]}}}')
+    s = ck("106m pile illisible : rechargement sans erreur (Portefeuille)", p, hash="#/investir/portefeuille", tab="invest")
+    sys_back(p); s = st(p)
+    rec("106n puis Retour : un écran de l'appli, jamais d'erreur", s["hash"].startswith("#/") and s["last"] and len(errs) == n_err, [s["hash"], s["last"], errs[n_err:]])
+    tab(p, "series"); ck("106o Séries : pile illisible oubliée, racine", p, hash="#/series", tab="series")
+    rec("106p aucune erreur JavaScript", len(errs) == n_err, errs[n_err:])
+    c.close()
+
+    # 107 pastilles : plusieurs clés par onglet, point du sous-onglet de même clé, nom accessible, événement
+    c = ctx(); p = page(c)
+    p.wait_for_timeout(1200)            # tâches de fond (pastille des envies)
+    tab(p, "buy")
+    p.evaluate("() => window.__cardex.setTabBadge('buy', 'sorties', true, 'nouvelle sortie annoncée')")
+    s = p.evaluate("""() => { const t = document.querySelector('.tabbar [data-tab=buy]');
+        return { bdg: !t.querySelector('.bdg').hidden, name: t.textContent.replace(/\\s+/g, ' ').trim(),
+                 dot: !!document.querySelector('#v-buy .ptabs a[href="#/acheter/sorties"] .dot'), dotName: document.querySelector('#v-buy .ptabs a[href="#/acheter/sorties"]').textContent,
+                 env: !!document.querySelector('#v-buy .ptabs a[href="#/acheter/envies"] .dot'), has: window.__cardex.tabBadge('buy', 'sorties') }; }""")
+    rec("107 setTabBadge('buy','sorties') : point sur Acheter et sur Sorties", s["bdg"] and s["dot"] and not s["env"] and s["has"]
+        and s["name"] == "Acheter, nouvelle sortie annoncée" and "nouvelle sortie annoncée" in s["dotName"], s)
+    p.evaluate("() => document.dispatchEvent(new CustomEvent('cardex:tab-badge', { detail: { tab: 'buy', key: 'envies', on: true, srText: 'une envie est dans ta fourchette' } }))")
+    s = p.evaluate("""() => ({ name: document.querySelector('.tabbar [data-tab=buy]').textContent.replace(/\\s+/g, ' ').trim(),
+        env: !!document.querySelector('#v-buy .ptabs a[href="#/acheter/envies"] .dot') })""")
+    rec("107b deuxième clé par l'événement cardex:tab-badge : deux textes, point sur Envies", s["env"] and s["name"] == "Acheter, nouvelle sortie annoncée, une envie est dans ta fourchette", s)
+    p.evaluate("() => window.__cardex.setTabBadge('buy', 'sorties', false)")
+    s = p.evaluate("""() => ({ bdg: !document.querySelector('.tabbar [data-tab=buy] .bdg').hidden, name: document.querySelector('.tabbar [data-tab=buy]').textContent.replace(/\\s+/g, ' ').trim(),
+        dot: !!document.querySelector('#v-buy .ptabs a[href="#/acheter/sorties"] .dot') })""")
+    rec("107c une clé retirée : le point reste pour l'autre", s["bdg"] and not s["dot"] and s["name"] == "Acheter, une envie est dans ta fourchette", s)
+    p.evaluate("() => window.__cardex.setTabBadge('buy', 'envies', false)")
+    p.evaluate("() => window.__cardex.setTabBadge('invest', 'outils', true, 'nouvel outil')")
+    s = p.evaluate("""() => ({ buy: !document.querySelector('.tabbar [data-tab=buy] .bdg').hidden, inv: !document.querySelector('.tabbar [data-tab=invest] .bdg').hidden,
+        name: document.querySelector('.tabbar [data-tab=invest]').textContent.replace(/\\s+/g, ' ').trim(),
+        bad: (window.__cardex.setTabBadge('market', 'x', true), document.querySelectorAll('.tabbar .bdg:not([hidden])').length) })""")
+    rec("107d plus aucune clé : point retiré ; Investir a le sien ; onglet inconnu ignoré", not s["buy"] and s["inv"] and s["name"] == "Investir, nouvel outil" and s["bad"] == 1, s)
+    tab(p, "invest")
+    rec("107e point du sous-onglet Outils", p.evaluate("() => !!document.querySelector('#v-invest .ptabs a[href=\"#/investir/outils\"] .dot')"))
+    c.close()
+
+    # 108 feuilles ⓘ des écrans provisoires et des conteneurs ; avertissement d'Investir
+    c = ctx(); p = page(c)
+    DISC = ("Les cotes et évolutions affichées sont indicatives : elles viennent de ventes passées sur Cardmarket et ne préjugent pas des prix futurs. "
+            "Les cartes et produits scellés ne sont pas des produits financiers : leur valeur peut baisser fortement et leur revente n'est jamais garantie. "
+            "Cardex ne donne aucun conseil en investissement ni recommandation d'achat ou de vente ; les règles fiscales présentées sont générales, "
+            "vérifie sur impots.gouv.fr ou auprès d'un professionnel.")
+    for h, sel, title, disc in (("#/acheter/sorties", ".appbar .acts [data-act]:last-child", "Sorties", False),
+                                ("#/investir/portefeuille", ".appbar .acts [data-act]:last-child", "Mon scellé", True),
+                                ("#/investir/indices", ".appbar .acts [data-act]:last-child", "Indices", True),
+                                ("#/investir/outils", ".appbar .acts [data-act]:last-child", "Outils", True),
+                                ("#/sortie/me07", ".appbar .acts [data-act]:last-child", "Sortie", False),
+                                ("#/outil/fiscalite", ".appbar .acts [data-act]:last-child", "Fiscalité", True)):
+        p.evaluate("h => window.__cardex.open(h)", h); settle(p, 200)
+        empty = p.evaluate("() => document.querySelector('main .view:not([hidden]) .mk-sec:not([hidden]) .empty b, main .view:not([hidden]) > .empty b')?.textContent || ''")
+        p.click(sel); p.wait_for_selector("dialog.sheet[open]"); settle(p, 100)
+        s = p.evaluate("() => ({ t: document.querySelector('dialog.sheet[open] h2, dialog.sheet[open] .sheet-title')?.textContent, body: document.querySelector('dialog.sheet[open]').innerText })")
+        p.keyboard.press("Escape"); p.wait_for_function("() => !document.getElementById('sheet').open"); settle(p, 50)
+        ok = (s["t"] or "").strip() == title and (DISC in s["body"]) == disc and (h in ("#/investir/portefeuille",) or empty == "Bientôt disponible")
+        rec(f"108 {h} : feuille ⓘ « {title} »{' + avertissement' if disc else ''}{'' if h == '#/investir/portefeuille' else ', « Bientôt disponible »'}", ok, [s["t"], empty, DISC in s["body"]])
+    js_click(p, 'main .view:not([hidden]) .tl-disc')
+    rec("108b avertissement en bas de l'outil (texte exact)", p.evaluate("() => document.querySelector('#v-tool .tl-disc').textContent") == DISC)
+    p.evaluate("h => window.__cardex.open(h)", "#/investir/indices"); settle(p, 200)
+    js_click(p, '#v-invest .mk-sec[data-sec="indices"] a.btn')
+    ck("108c Indices (provisoire) : « Voir les pistes » -> Acheter › Scellé, Pistes", p, hash="#/acheter/scelle?vue=pistes", tab="buy", back=False)
+    rec("108d pistes affichées", p.evaluate("() => !document.querySelector('#v-buy .mk-pistes').hidden"))
+    c.close()
+    # 108e outil inconnu (« constructor » compris : pas une clé d'objet) : « Outil introuvable » et un chemin vers la liste
+    c = ctx(); p = page(c, "#/outil/constructor")
+    ck("108e lien profond #/outil/constructor : « Outil introuvable », ←", p, hash="#/outil/constructor", tab="invest", back=True, title="Outil introuvable · Cardex")
+    s = p.evaluate("() => [document.querySelector('#v-tool .empty b')?.textContent, document.querySelector('#v-tool .empty [data-back]')?.textContent, !!document.querySelector('#v-tool .tl-disc')]")
+    rec("108f état vide « Outil introuvable » (pas « Bientôt disponible »), bouton « Voir les outils », avertissement", s == ["Outil introuvable", "Voir les outils", True], s)
+    js_click(p, "#v-tool .empty [data-back]")
+    ck("108g « Voir les outils » -> Investir › Outils", p, hash="#/investir/outils", tab="invest", back=False)
+    c.close()
+
+    # 109 message 'navigate' du service worker (clic sur une ancienne notification d'envie) : redirigé vers Acheter
+    c = ctx(); p = page(c, "#/series")
+    p.wait_for_timeout(4500)            # registerSW() est lancé au repos
+    p.evaluate("() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'navigate', url: location.origin + '/index.html#/marche/envies' } }))")
+    settle(p, 300)
+    ck("109 message navigate #/marche/envies -> Acheter › Envies", p, hash="#/acheter/envies", tab="buy", back=False, last="#/acheter/envies|buy")
+    sys_back(p); ck("109b Retour -> Collection", p, hash="#/collection/cartes", tab="collection")
+    c.close()
 
 
 def main():

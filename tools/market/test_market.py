@@ -1,24 +1,31 @@
-"""Tests de tools/build_market.py et tools/market/ (bibliothèque standard) :
+"""Tests de tools/build_market.py et tools/market/ (bibliothèque standard ; Playwright pour les lecteurs JS) :
 
-  python tools/market/test_market.py            tests unitaires + bout en bout hors ligne (cache .cache/mk/ requis)
+  python -P tools/market/test_market.py              tests unitaires + bout en bout hors ligne (cache .cache/mk/
+                                                     requis) + lecteurs de js/data/sealed.js dans Chromium
+  python -P tools/market/test_market.py --port 8813  port du serveur de test des lecteurs JS (défaut 8813)
+  python -P tools/market/test_market.py --no-browser sans le test Chromium (sauté aussi sans Playwright)
 
 Bout en bout : construit tout dans un dossier temporaire depuis le cache, puis vérifie qu'une source cassée
 (guide tronqué) fait sortir en erreur sans rien modifier, et que l'historique ne reçoit qu'un point par guide.
 """
 import json
+import math
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import date
+from datetime import date, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
 ROOT = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 
-from market import cmap, hist, names, prices, sealed  # noqa: E402
+from market import cmap, hist, histx, index, names, prices, sealed  # noqa: E402
+
+PORT = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8813
+CACHE = os.path.join(ROOT, ".cache", "mk")
 
 FAILS = []
 
@@ -247,6 +254,278 @@ def test_hist():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def test_boosters():
+    print("nombre de boosters (nb) sur de vrais noms du catalogue Cardmarket")
+    path = os.path.join(CACHE, "cm", "products_nonsingles_6.json")
+    if not os.path.exists(path):
+        print("  (cache absent : test ignoré)")
+        return
+    with open(path, encoding="utf8") as f:
+        prods = {p["name"]: p for p in json.load(f)["products"]}
+    # (nom exact, langue, date de sortie de la série, série) -> attendu
+    cases = [
+        ("Delta Reign Booster Box", "int", "2026-11-06", "me06", 36),
+        ("Delta Reign Booster Box (18 Boosters)", "int", "2026-11-06", "me06", 18),
+        ("Delta Reign Elite Trainer Box", "int", "2026-11-06", "me06", 9),
+        ("Delta Reign Pokémon Center Elite Trainer Box", "int", "2026-11-06", "me06", None),
+        ("Delta Reign Booster Bundle", "int", "2026-11-06", "me06", 6),
+        ("Delta Reign: Seel 3-Pack Blister", "int", "2026-11-06", "me06", 3),
+        ("Delta Reign: Delphox Premium Checklane Blister", "int", "2026-11-06", "me06", None),
+        ("151 Elite Trainer Box", "int", "2023-09-22", "sv03.5", 9),
+        ("Evolving Skies Elite Trainer Box [SEGV]", "int", "2021-08-27", "swsh7", 8),
+        ("Hidden Fates Elite Trainer Box", "int", "2019-08-23", "sm115", 10),
+        ("Shining Legends Elite Trainer Box", "int", "2017-10-06", "sm3.5", None),
+        ("Battle Styles: Empty Elite Trainer Box (Rapid Strike)", "int", "2021-03-19", "swsh5", None),
+        ("Sword & Shield Elite Trainer Box Plus: Zacian", "int", None, None, None),
+        ("Journey Together Enhanced Booster Box", "int", "2025-03-28", "sv09", None),
+        ("Darkness Ablaze Bonus Pack Display", "int", "2020-08-14", "swsh3", None),
+        ("Base Set Booster Box", "int", "1999-01-09", "base1", 36),
+        ("Trick or Trade BOOster Bundle", "int", None, None, None),
+        ("Trick or Trade BOOster Bundle (120 Packs)", "int", None, None, None),
+        ("Black Bolt & White Flare: Unova Eelektross Mini Tin", "int", None, None, 2),
+        ("Kanto Power Mini Tins: Charizard Empty Tin", "int", None, None, None),
+        ("Kanto Power Mini Tin 5-Pack Box", "int", None, None, None),
+        ("Lost Origin: 2-Pack Klappblister", "int", "2022-09-09", "swsh11", 2),
+        ("Unified Minds: Umbreon Stage 1 Blister", "int", "2019-08-02", "sm11", None),
+        ("Phantom Forces Booster", "int", "2014-11-05", "xy4", 1),
+        ("Supreme Victors Sampling Pack (3 Cards)", "int", "2009-08-19", "pl3", None),
+        ("Storm Emeralda Booster Box", "ja", "2026-07-31", None, None),
+    ]
+    for name, lang, rel, sid, want in cases:
+        p = prods.get(name)
+        if not p:
+            check(False, f"produit absent du catalogue en cache : {name!r}")
+            continue
+        k = sealed.kind(p["name"], p["idCategory"])
+        got = sealed.boosters(p["name"], k, lang, rel, sid)
+        check(got == want, f"{name!r} ({k}) -> {got}" + ("" if got == want else f" (attendu {want})"))
+    # règles par nom, tout le catalogue : blisters « N-Pack » = N, jamais de « Stage 1 » compté
+    bl = [(p["name"], sealed.boosters(p["name"], "blister")) for p in prods.values()
+          if sealed.kind(p["name"], p["idCategory"]) == "blister"]
+    bad = [n for n, v in bl if ("-pack" in n.lower()) != (v is not None)]
+    check(not bad, f"blisters : nb seulement quand le nom dit « N-Pack » ({len(bl)} blisters) {bad[:3]}")
+    check(sealed.first_seen({"dateAdded": "2026-11-19 10:02:33"}) == "2026-11-19"
+          and sealed.first_seen({"dateAdded": None}) is None and sealed.first_seen({}) is None,
+          "fs = dateAdded (AAAA-MM-JJ), sinon null")
+
+
+def test_index():
+    print("indice du scellé par ère")
+    # chaînage sur un historique synthétique
+    d0, d1, d2, d3 = "2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04"
+    series = {"1": {d0: 1000, d1: 1100, d2: 1210, d3: 1331},     # +10 % par jour
+              "2": {d0: 2000, d1: 2000 * 0.9, d2: 1800},         # -10 %, puis stable (pas figé : 1 jour)
+              "3": {d1: 500, d2: 600, d3: 660}}                  # entre au 2e jour
+    s = index.chain(series, ["1", "2", "3"])
+    g1 = 100 * math.sqrt(1.1 * 0.9)
+    g2 = g1 * (1.1 * 1.0 * 1.2) ** (1 / 3)
+    g3 = g2 * (1.1 * 1.1) ** 0.5
+    check(s["d"] == [d0, d1, d2, d3] and s["v"][0] == 100.0, "base 100 à la première date")
+    check([round(x, 2) for x in (g1, g2, g3)] == s["v"][1:],
+          f"chaînage géométrique des produits cotés aux deux dates : {s['v']} (attendu {[round(x, 2) for x in (g1, g2, g3)]})")
+    check(s["n"] == [2, 2, 3, 2], f"n = produits comptés à chaque date : {s['n']}")
+    # cote figée : inchangée depuis plus de 30 jours à la date -> écartée (et pas avant)
+    fr = {"1": {"2026-01-01": 100, "2026-01-20": 110, "2026-02-15": 121},
+          "2": {"2026-01-01": 500, "2026-01-20": 500, "2026-02-15": 500}}
+    s = index.chain(fr, ["1", "2"])
+    check(s["n"] == [2, 2, 1], f"cote figée depuis plus de 30 jours écartée à cette date seulement : n = {s['n']}")
+    check(s["v"][2] == round(100 * math.sqrt(1.1) * 1.1, 2), "sans la cote figée, l'indice suit les autres produits")
+    # rapport aberrant (vente isolée) : écarté ; aucun rapport utilisable : l'indice garde son niveau
+    ab = {"1": {"2026-03-01": 100, "2026-03-02": 102}, "2": {"2026-03-01": 1000000, "2026-03-02": 9999}}
+    s = index.chain(ab, ["1", "2"])
+    check(s["n"] == [2, 1] and s["v"][1] == 102.0, "rapport aberrant (÷100 en un jour) écarté")
+    lg = {"1": {"2024-12-30": 100, "2026-06-17": 800}}
+    check(index.chain(lg, ["1"])["v"][1] == 800.0, "×8 sur 18 mois : gardé (seuil ×10 au-delà de 31 jours)")
+    s = index.chain({"1": {"2026-03-01": 100, "2026-03-02": 400}}, ["1"])
+    check(s["n"] == [1, 0] and s["v"][1] == 100.0, "aucun rapport utilisable : niveau gardé, n = 0")
+    check(index.chain({}, ["1"]) is None, "aucun prix : pas de série")
+    # membres : international seulement, ni cartons ni boosters, série connue de data/sets.json
+    bloc_of = {"sv01": "sv", "me06": "me"}
+    prods = [(1, "box", "int", "sv01"), (2, "halfbox", "int", "sv01"), (3, "etb", "int", "sv01"),
+             (4, "case", "int", "sv01"), (5, "booster", "int", "sv01"), (6, "box", "ja", None),
+             (7, "box", "int", "xx9"), (8, "coffret", "int", "me06"), (9, "etb", "int", None)]
+    m = index.members(prods, bloc_of)
+    check(m == {"sv": {"all": ["1", "2", "3"], "box": ["1", "2"], "etb": ["3"]}, "me": {"all": ["8"]}},
+          f"membres : cartons, boosters, japonais et séries inconnues écartés ; box = displays + demi {m}")
+    # groupe retenu si la médiane de n (après la base) atteint 5 ; ère retirée sans groupe « all »
+    days = [(date(2026, 9, 1) + timedelta(days=i)).isoformat() for i in range(6)]
+    big = {str(i): {d: 1000 + 10 * j + i for j, d in enumerate(days)} for i in range(1, 7)}
+    small = {str(i): {d: 1000 + 10 * j + i for j, d in enumerate(days)} for i in range(11, 15)}
+    prods = [(int(i), "box", "int", "sv01") for i in big] + [(int(i), "etb", "int", "sv01") for i in small]
+    out = index.build({**big, **small}, prods, {"sv01": "sv", "me01": "me"}, {"me": "Méga", "sv": "EV"},
+                      base=days[0], built=days[-1])
+    sv = out["eras"].get("sv") or {}
+    check(set(out["eras"]) == {"sv"} and "all" in sv and "box" in sv and "etb" not in sv,
+          f"groupe de 4 produits retiré, ère sans produit retirée : {sorted(out['eras'])} / {sorted(sv)}")
+    check(out["base"] == days[0] and out["built"] == days[-1] and sv.get("name") == "EV",
+          "base, jour de construction et nom de l'ère")
+    # correspondance série -> ère avec le vrai data/sets.json
+    sj = os.path.join(ROOT, "data", "sets.json")
+    if os.path.exists(sj):
+        with open(sj, encoding="utf8") as f:
+            bo, nm = index.eras_of(json.load(f))
+        check(bo.get("sv03.5") == "sv" and bo.get("me06") == "me" and bo.get("swsh12.5") == "swsh"
+              and nm.get("sv") == "Écarlate et Violet" and list(nm)[0] == "me",
+              "ère = bloc de la série dans data/sets.json, dans l'ordre d'affichage")
+    check(index.eras_of(None) == ({}, {}), "data/sets.json absent : aucune ère, pas d'erreur")
+
+
+def test_histx():
+    print("histx : moyennes de vente et offre la moins chère")
+    d = tempfile.mkdtemp(prefix="mk-histx-")
+    try:
+        X = histx.HistX(os.path.join(d, "absent"))
+        check(X.last_day() is None and X.prepare() == ({}, 0), "dossier absent : historique vide, pas d'erreur")
+        folder = os.path.join(d, "histx")
+        rows = {1: {"avg1": 12.5, "avg": 13, "low": 10, "avg1-holo": 99, "avg-holo": 98},
+                2: {"avg1": None, "low": 0.02, "trend": 7}, 3: {"avg1": 5, "low": 4}}
+        shards = {"1": "100", "2": "100", "3": None}
+        X = histx.HistX(folder)
+        check(X.record("2026-11-28", rows, shards) == 3, "valeurs du jour (jamais -holo ni le plancher 0,02 €)")
+        files, n = X.prepare()
+        X.commit(files)
+        h = json.load(open(os.path.join(folder, "100.json"), encoding="utf8"))
+        check(h == {"d": ["2026-11-28"], "a1": {"1": [1250]}, "av": {"1": [1300]}, "lo": {"1": [1000]}},
+              f"format {{d, a1, av, lo}} en centimes, colonne sans valeur absente, produit sans fichier ignoré : {h}")
+        # même createdAt relu : un seul point, fichiers identiques
+        X2 = histx.HistX(folder)
+        X2.record("2026-11-28", rows, shards)
+        check(X2.prepare()[0] == {}, "même guide relu : un seul point, rien ne change")
+        # jour suivant : ajouté ; jour plus ancien : refusé
+        rows2 = {1: {"avg1": None, "low": 11}, 2: {"avg1": 3, "low": 2.5}}
+        check(X2.record("2026-11-29", rows2, shards) == 3, "jour suivant ajouté")
+        check(X2.record("2026-11-27", rows, shards) is None, "jour plus ancien que le dernier : rien n'est ajouté")
+        X2.commit(X2.prepare()[0])
+        h = json.load(open(os.path.join(folder, "100.json"), encoding="utf8"))
+        check(h == {"d": ["2026-11-28", "2026-11-29"], "a1": {"1": [1250, None], "2": [None, 300]},
+                    "av": {"1": [1300, None]}, "lo": {"1": [1000, 1100], "2": [None, 250]}},
+              f"colonnes alignées sur d : {h}")
+        # ancien fichier sans « av » : relu sans erreur
+        with open(os.path.join(d, "old.json"), "w", encoding="utf8") as f:
+            f.write('{"d":["2026-11-20"],"a1":{},"lo":{"7":[500]}}')
+        os.makedirs(os.path.join(d, "old"), exist_ok=True)
+        shutil.move(os.path.join(d, "old.json"), os.path.join(d, "old", "7.json"))
+        check(histx.HistX(os.path.join(d, "old")).files()["7"] == {"d": ["2026-11-20"], "a1": {}, "av": {}, "lo": {"7": [500]}},
+              "fichier sans « av » relu, champ ajouté vide")
+        # un produit absent du guide du jour garde son passé ; le même jour relu sans valeur retire la valeur
+        X3 = histx.HistX(folder)
+        X3.record("2026-11-29", {2: {"avg1": 3, "low": 2.5}}, {"1": "100", "2": "100"})
+        h3 = X3.files()["100"]
+        check(h3["lo"]["1"] == [1000, None] and h3["a1"]["1"] == [1250, None],
+              "même jour relu : la valeur disparue est retirée, le passé gardé")
+        # 400 jours gardés
+        X4 = histx.HistX(os.path.join(d, "h4"))
+        start = date(2026, 1, 1)
+        for i in range(405):
+            X4.record((start + timedelta(days=i)).isoformat(), {1: {"low": 10 + i}}, {"1": "5"})
+        X4.prune()
+        f4 = X4.files()["5"]
+        check(len(f4["d"]) == 400 and f4["d"][0] == (start + timedelta(days=5)).isoformat(),
+              f"points quotidiens gardés 400 jours ({len(f4['d'])}, depuis {f4['d'][0]})")
+        # fichier illisible : erreur, rien n'est réécrit
+        with open(os.path.join(folder, "bad.json"), "w", encoding="utf8") as f:
+            f.write('{"d":["2026-11-28"],"a1":{"9":[1,2]}}')
+        try:
+            histx.HistX(folder)
+            check(False, "fichier incohérent refusé")
+        except ValueError:
+            check(True, "fichier incohérent refusé")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def test_readers_js():
+    """js/data/sealed.js : index(), prixRefs(), boosters(), avec et sans les nouveaux fichiers (ancien déploiement)."""
+    print("lecteurs JS (Chromium)")
+    if "--no-browser" in sys.argv:
+        print("  (--no-browser : test ignoré)")
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("  (Playwright absent : test ignoré)")
+        return
+    sys.path.insert(0, os.path.join(TOOLS, "tests", "f2"))
+    from server import HARNESS, serve
+    tmp = tempfile.mkdtemp(prefix="mk-js-")
+    try:
+        # sealed.json : un produit avec nb/fs, un autre comme un ancien fichier (sans ces champs)
+        sealed_j = {"updatedAt": "2026-11-26T08:00:00+00:00", "priceDate": "2026-11-26", "source": "Cardmarket",
+                    "products": [{"id": 1, "k": "etb", "l": "int", "sid": "me06", "set": "Règne Delta",
+                                  "rel": "2026-11-06", "fr": "Coffret Dresseur d’Élite – Règne Delta", "n": "x",
+                                  "eur": 60, "nb": 9, "fs": "2026-08-20"},
+                                 {"id": 2, "k": "blister", "l": "int", "fr": "Tripack", "n": "Seel 3-Pack Blister",
+                                  "eur": 18, "nb": 3},
+                                 {"id": 3, "k": "box", "l": "int", "fr": "Display", "n": "y", "eur": 200}]}
+        idx_j = {"v": 1, "base": "2024-12-30", "built": "2026-11-26",
+                 "eras": {"sv": {"name": "Écarlate et Violet",
+                                 "all": {"d": ["2024-12-30", "2026-06-17"], "v": [100, 195.31], "n": [178, 177]},
+                                 "box": {"d": ["2024-12-30", "x"], "v": [100, 1], "n": [3, 3]}},
+                          "bad": {"name": "sans all", "box": {"d": ["2024-12-30"], "v": [100], "n": [1]}}}}
+        for name, obj in (("sealed.json", sealed_j), ("index.json", idx_j)):
+            with open(os.path.join(tmp, name), "w", encoding="utf8") as f:
+                json.dump(obj, f, ensure_ascii=False)
+        srv = serve(ROOT, PORT, overlays={"data/market/": tmp}, pages={"__mk2.html": HARNESS})
+        errs = []
+        try:
+            with sync_playwright() as pw:
+                br = pw.chromium.launch()
+                page = br.new_page()
+                page.on("pageerror", lambda e: errs.append(str(e)))
+                srv.fail["data/manifest.json"] = 404  # développement : pas de manifeste
+                page.goto(srv.url + "__mk2.html")
+                page.evaluate("async () => { [window.N, window.S] = await load('./js/core/net.js', './js/data/sealed.js'); }")
+                r = page.evaluate("""async () => {
+                  await S.load();
+                  const idx = await S.index(), refs = await S.prixRefs();
+                  return { nb: [1, 2, 3].map(id => S.boosters(S.get(id))), nbId: S.boosters(1), fs: [S.get(1).fs, S.get(3).fs],
+                           tri: S.refKey(S.get(2)), etb: S.refKey(S.get(1)),
+                           eras: Object.keys(idx.eras), box: idx.eras.sv.box?.d, pts: S.indexPoints(idx, 'sv').length,
+                           none: S.indexPoints(idx, 'me').length, base: idx.base,
+                           kinds: Object.keys(refs.kinds).sort(), etbPp: refs.kinds.etb.pp.eur,
+                           boxC: refs.kinds.box.constate.eur, src: refs.kinds.box.constate.src.url.slice(0, 8),
+                           half: refs.kinds.halfbox.constate, label: refs.labels.pp };
+                }""")
+                check(r["nb"] == [9, 3, None] and r["nbId"] == 9 and r["fs"] == ["2026-08-20", None],
+                      f"boosters() : nb, null pour un ancien sealed.json sans nb ; fs {r}")
+                check(r["tri"] == "tripack" and r["etb"] == "etb", "refKey() : tripack pour un blister de 3 boosters")
+                check(r["eras"] == ["sv"] and r["box"] == ["2024-12-30"] and r["pts"] == 2 and r["none"] == 0
+                      and r["base"] == "2024-12-30", f"index() : ères valides seulement, points nettoyés {r}")
+                check(r["kinds"] == ["booster", "box", "bundle", "etb", "halfbox", "tripack"] and r["etbPp"] == 55.99
+                      and r["boxC"] == 239.9 and r["src"] == "https://" and r["half"] is None
+                      and r["label"] == "prix public indicatif", f"prixRefs() : data/refs/prix.json {r}")
+                # fichiers absents (ancien déploiement, sans manifeste) : null, jamais d'erreur
+                srv.fail["data/market/index.json"] = 404
+                srv.fail["data/refs/prix.json"] = 404
+                r = page.evaluate("async () => { N._reset(); S._reset(); await S.load(); return [await S.index(), await S.prixRefs()]; }")
+                check(r == [None, None], f"index.json et prix.json absents : null {r}")
+                # ancien déploiement avec manifeste : fichiers absents du manifeste, aucune requête
+                del srv.fail["data/manifest.json"], srv.fail["data/market/index.json"], srv.fail["data/refs/prix.json"]
+                srv.pages["data/manifest.json"] = (json.dumps({"v": "x", "files": {"data/market/sealed.json": "abcd1234"}}),
+                                                   "application/json")
+                before = len(srv.requests("data/market/index.json")) + len(srv.requests("data/refs/prix.json"))
+                r = page.evaluate("async () => { N._reset(); S._reset(); await S.load(); return [await S.index(), await S.prixRefs()]; }")
+                after = len(srv.requests("data/market/index.json")) + len(srv.requests("data/refs/prix.json"))
+                check(r == [None, None] and after == before, f"absents du manifeste : null sans requête {r}")
+                del srv.pages["data/manifest.json"]
+                # serveur en panne : rejet (état « hors ligne » de la vue), puis nouvel essai qui réussit
+                srv.fail["data/manifest.json"] = 404
+                srv.fail["data/market/index.json"] = 503
+                r = page.evaluate("""async () => { N._reset(); S._reset();
+                  let kind = null; try { await S.index(); } catch (e) { kind = e.kind; }
+                  return kind; }""")
+                del srv.fail["data/market/index.json"]
+                ok = page.evaluate("async () => { N._reset(); return Object.keys((await S.index()).eras); }")
+                check(r == "server" and ok == ["sv"], f"panne : NetError (« {r} »), puis nouvel essai réussi {ok}")
+                left = page.evaluate("window.errors")
+                check(not errs and not left, f"aucune erreur de page {errs + left}")
+                br.close()
+        finally:
+            srv.close()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def run(args, **kw):
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     return subprocess.run([sys.executable, "-P", os.path.join(TOOLS, "build_market.py")] + args, env=env,
@@ -263,6 +542,10 @@ def test_end_to_end():
         return
     out = tempfile.mkdtemp(prefix="mk-out-")
     try:
+        # historique versionné recopié : l'indice par ère a besoin de plusieurs dates (sans meta.json, le guide du cache
+        # est traité comme nouveau)
+        if os.path.isdir(os.path.join(ROOT, "data", "market", "hist")):
+            shutil.copytree(os.path.join(ROOT, "data", "market", "hist"), os.path.join(out, "hist"))
         r = run(["--weekly", "--offline", "--out", out])
         check(r.returncode == 0, "hebdomadaire + quotidien : code 0" + ("" if r.returncode == 0 else "\n" + r.stderr[-800:]))
         files = sorted(os.listdir(os.path.join(out, "prices")))
@@ -272,18 +555,62 @@ def test_end_to_end():
               "format prices/<série>.json : v, d, 5 valeurs en centimes")
         s = json.load(open(os.path.join(out, "sealed.json"), encoding="utf8"))
         keys = {"id", "k", "l", "e", "sid", "set", "rel", "fr", "n", "img", "eur", "low", "c7", "c30", "c90", "c365",
-                "first", "since", "max", "chg", "h"}
+                "first", "since", "max", "chg", "h", "nb", "fs"}
         check(all(set(x) == keys for x in s["products"]), "format sealed.json : tous les champs, partout")
         check(all(x["fr"] for x in s["products"]) and {x["l"] for x in s["products"]} <= {"int", "ja"},
               "noms français jamais vides, langues int/ja seulement")
+        byn = {x["n"]: x for x in s["products"]}
+        want = {"Delta Reign Elite Trainer Box": 9, "Delta Reign Booster Box": 36, "Delta Reign Booster Bundle": 6,
+                "Delta Reign Booster Box (18 Boosters)": 18, "Evolving Skies Elite Trainer Box [SEGV]": 8,
+                "Delta Reign Pokémon Center Elite Trainer Box": None}
+        got = {n: (byn.get(n) or {}).get("nb", "absent") for n in want}
+        check(got == want, f"sealed.json : nb des produits connus {got}")
+        nbs = [x for x in s["products"] if x["l"] == "int" and x["k"] in ("box", "halfbox", "etb", "bundle")]
+        check(sum(1 for x in nbs if x["nb"]) >= 0.75 * len(nbs),
+              f"nb connu pour {sum(1 for x in nbs if x['nb'])}/{len(nbs)} displays, demis, ETB et bundles")
+        check(all(x["fs"] is None or (len(x["fs"]) == 10 and x["fs"][4] == "-") for x in s["products"])
+              and sum(1 for x in s["products"] if x["fs"]) > 0.95 * len(s["products"]), "fs = AAAA-MM-JJ (dateAdded)")
+        # indice par ère
+        ij = json.load(open(os.path.join(out, "index.json"), encoding="utf8"))
+        blocs = [b["id"] for b in json.load(open(os.path.join(ROOT, "data", "sets.json"), encoding="utf8"))["blocs"]]
+        check(ij["v"] == 1 and ij["base"] == sorted({d for f in os.listdir(os.path.join(out, "hist"))
+                                                    for d in json.load(open(os.path.join(out, "hist", f), encoding="utf8"))["d"]})[0],
+              "index.json : base = première date de l'historique")
+        check(list(ij["eras"]) == [b for b in blocs if b in ij["eras"]] and {"sv", "swsh", "me"} <= set(ij["eras"]),
+              f"index.json : ères de data/sets.json dans l'ordre ({', '.join(ij['eras'])})")
+        series_ok = all(len(e[g]["d"]) == len(e[g]["v"]) == len(e[g]["n"]) and e[g]["v"][0] == 100
+                        for e in ij["eras"].values() for g in ("all", "box", "etb") if g in e)
+        check(series_ok and all(e.get("name") and "all" in e for e in ij["eras"].values()),
+              "index.json : séries alignées, base 100, nom et groupe « all » partout")
+        # la taille suit l'historique (120 jours quotidiens, puis hebdomadaires, puis mensuels) : on borne le coût d'un
+        # point (date, valeur au centième, n), pas le total, qui grandit chaque jour avec hist/
+        isize = os.path.getsize(os.path.join(out, "index.json"))
+        npts = sum(len(e[g]["d"]) for e in ij["eras"].values() for g in ("all", "box", "etb") if g in e)
+        check(npts and isize <= 30 * npts,
+              f"index.json : {isize / 1024:.1f} Ko, {isize / max(npts, 1):.1f} octets par point (30 au plus)")
+        xdir = os.path.join(out, "histx")
+        hx = {f: json.load(open(os.path.join(xdir, f), encoding="utf8")) for f in os.listdir(xdir)}
+        hnames = set(os.listdir(os.path.join(out, "hist")))
+        check(hx and set(hx) <= hnames and all(set(h) == {"d", "a1", "av", "lo"} and len(h["d"]) == 1 for h in hx.values()),
+              f"histx : {len(hx)} fichiers, mêmes noms que hist/, un point")
+        check(sum(len(h["av"]) for h in hx.values()) > 2000 and sum(len(h["lo"]) for h in hx.values()) > 2000,
+              f"histx : prix moyen (av) et offre la moins chère (lo) gardés pour {sum(len(h['av']) for h in hx.values())} "
+              f"et {sum(len(h['lo']) for h in hx.values())} produits")
         m1 = json.load(open(os.path.join(out, "meta.json"), encoding="utf8"))
         hist0 = {f: open(os.path.join(out, "hist", f), "rb").read() for f in os.listdir(os.path.join(out, "hist"))}
+        histx0 = {f: open(os.path.join(xdir, f), "rb").read() for f in os.listdir(xdir)}
+        index0 = open(os.path.join(out, "index.json"), "rb").read()
         # même guide : pas de nouveau point d'historique
         sealed0 = open(os.path.join(out, "sealed.json"), "rb").read()
         r = run(["--offline", "--out", out])
         check(r.returncode == 0 and "pas de nouveau point" in r.stdout, "même createdAt : pas de nouveau point")
         hist1 = {f: open(os.path.join(out, "hist", f), "rb").read() for f in os.listdir(os.path.join(out, "hist"))}
         check(hist0 == hist1, "même createdAt : historique inchangé")
+        histx1 = {f: open(os.path.join(xdir, f), "rb").read() for f in os.listdir(xdir)}
+        check(histx0 == histx1 and "histx : 0 fichiers modifiés" in r.stdout, "même createdAt : histx inchangé (un point)")
+        check(open(os.path.join(out, "index.json"), "rb").read() == index0 and "index.json inchangé" in r.stdout,
+              "même guide : index.json identique")
+        check(m1.get("histx", {}).get("last") and m1["histx"].get("days") == 1, "meta.json : histx (dernier createdAt)")
         check(open(os.path.join(out, "sealed.json"), "rb").read() == sealed0 and "sealed.json inchangé" in r.stdout,
               "même guide : sealed.json identique (updatedAt gardé, même hachage dans le manifeste)")
         check("table TCGdex -> Cardmarket refaite" not in r.stdout, "table à jour : pas reconstruite par le quotidien")
@@ -400,6 +727,10 @@ if __name__ == "__main__":
     test_sealed()
     test_names()
     test_hist()
+    test_boosters()
+    test_index()
+    test_histx()
+    test_readers_js()
     test_end_to_end()
     print(f"\n{len(FAILS)} échec(s)" if FAILS else "\nTous les tests passent.")
     sys.exit(1 if FAILS else 0)

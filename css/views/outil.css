@@ -1,0 +1,5 @@
+/* Outils d'Investir (#/outil/:id) : styles des calculateurs (INV, phase B).
+   Chargée après css/views/marche.css : js/main.js CSS_OF. */
+
+/* avertissement en bas de chaque outil (SPEC-ETAPE1 §1.8) */
+.tl-disc { padding: 0 var(--gutter) 24px; }

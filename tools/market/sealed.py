@@ -148,6 +148,68 @@ def sealed_price(g, kind=None, rel=None):
     return eur, low
 
 
+# ---------- nombre de boosters (prix par booster, SPEC-ETAPE1 §4.4) ----------
+# D'après le type et le nom anglais ; None quand on ne sait pas (jamais une estimation).
+# - nombre écrit dans le nom : « (18 Boosters) », « 3-Pack Blister », « 2-Pack Klappblister », « 2-Pack Binder
+#   Blister » ;
+# - booster à l'unité : 1 (pas les sampling packs, fun packs de 3 cartes, Trick or Trade, First Partner) ;
+# - display 36 (pas les « Enhanced » ni les displays de bonus packs), demi-display 18, bundle 6, mini tin 2 (pas vide,
+#   pas les lots de mini tins) ;
+# - Coffret Dresseur d'élite : 9 depuis Écarlate et Violet (31/03/2023) ; avant, 8 pour les extensions principales et
+#   10 pour les extensions spéciales listées ci-dessous ; Pokémon Center, « Plus », vides et autres spéciales : None ;
+# - produits japonais : seulement le nombre écrit et le booster à l'unité (30, 20 ou 10 boosters selon la gamme).
+SV_START = "2023-03-31"
+# Destinées Occultes, La Voie du Maître, Destinées Radieuses, Célébrations, Pokémon GO, Zénith Suprême
+ETB_10 = {"sm115", "swsh3.5", "swsh4.5", "cel25", "swsh10.5", "swsh12.5"}
+ETB_UNKNOWN = {"sm3.5", "sm7.5", "g1"}  # Légendes Brillantes, Majesté des Dragons, Générations
+_NB_EXPLICIT = re.compile(r"\((\d+) boosters?\)")
+_NB_PACKS = re.compile(r"\b(\d+)-pack (?:binder )?(?:klapp)?blister\b")
+_NB_CARDS = re.compile(r"\((\d+) cards?\)")
+
+
+def boosters(name, kind, lang="int", rel=None, sid=None):
+    """Nombre de boosters du produit, ou None."""
+    n = straight(name).lower()
+    m = _NB_EXPLICIT.search(n)
+    if m:
+        return int(m.group(1)) or None
+    if kind == "booster":
+        c = _NB_CARDS.search(n)
+        if "booster" not in n or "trick or trade" in n or (c and int(c.group(1)) < 5):
+            return None
+        return 1
+    if lang != "int":
+        return None
+    if kind == "box":
+        return None if re.search(r"enhanced|bonus pack|half", n) else 36
+    if kind == "halfbox":
+        return 18
+    if kind == "etb":
+        if re.search(r"\bempty\b|pok[eé]mon center|\bplus\b", n):
+            return None
+        if rel and rel >= SV_START:
+            return 9
+        if sid in ETB_10:
+            return 10
+        return 8 if sid and rel and sid not in ETB_UNKNOWN else None
+    if kind == "bundle":
+        return None if re.search(r"trick or trade|combo|surprise box", n) else 6
+    if kind == "tin":
+        ok = "mini tin" in n and not re.search(r"\bempty\b|\d+-pack|bundle|\bbox\b|display", n)
+        return 2 if ok else None
+    if kind == "blister":
+        m = _NB_PACKS.search(n)
+        return (int(m.group(1)) or None) if m else None
+    return None
+
+
+def first_seen(p):
+    """dateAdded du catalogue Cardmarket -> 'YYYY-MM-DD' ou None (2007-01-01 = produit présent à la création du
+    catalogue)."""
+    d = p.get("dateAdded")
+    return d[:10] if isinstance(d, str) and re.match(r"\d{4}-\d{2}-\d{2}", d) else None
+
+
 def release(p, l, cm):
     """Date de sortie d'un produit : celle de sa série (international) ou de son extension japonaise."""
     e = p["idExpansion"]
@@ -202,6 +264,7 @@ def catalogue(kept, rows, cm, namer, img, hist_summary, shard_of):
             "c7": h["c7"], "c30": h["c30"], "c90": h["c90"], "c365": h["c365"],
             "first": h["first"], "since": h["since"], "max": h["max"], "chg": h["chg"],
             "h": shard_of(pid),
+            "nb": boosters(p["name"], k, l, rel, sid), "fs": first_seen(p),
         })
     # plus récents d'abord ; à date égale, par extension et par type (noms voisins : fichier mieux compressé)
     out.sort(key=lambda x: (x["e"], KINDS.index(x["k"]), -(x["eur"] or 0), x["id"]))

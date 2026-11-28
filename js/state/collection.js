@@ -1,6 +1,36 @@
-// Collection v2 (localStorage 'cardex.collection.v1', schéma { v: 2, cards, sealed, watch, savedAt }).
-// Événements groupés par microtâche, données dérivées mémorisées par révision, sauvegarde protégée,
-// copie de secours d'un JSON illisible, import validé (liste blanche), synchronisation entre onglets.
+// Collection v3 (localStorage 'cardex.collection.v1').
+// Schéma { v: 3, cards, sealed, watch, watchMeta, sales, savedAt, exportedAt?, tcg?, fixFin? } :
+//   cards     { id: { id, qty: { finition: n }, addedAt, name, localId, setId, setName, setTotal, image, rarity, category, dexId } }
+//   sealed    { idProduit: { id, qty, cost /* prix d'achat À L'UNITÉ, € | null */, at /* acheté le, 'YYYY-MM-DD' | '' */ } }
+//   watch     [idProduit…] (ordre des suivis, lisible par la v2) ; watchMeta { 'idProduit': { since, target, note } } (un par suivi)
+//   sales     [vente…] (journal des ventes, voir salesAll) ; tcg : scellé de l'ancienne version (ids TCGplayer) pas encore relié
+// Migration v1 -> v3 et v2 -> v3 pure (migrate), au chargement et à l'import ; import validé (listes blanches, nombres
+// bornés, textes ≤ 200 caractères, dates 'YYYY-MM-DD', plateformes connues) ; événements groupés par microtâche ;
+// données dérivées mémorisées par révision ; sauvegarde protégée ; copie de secours d'un JSON illisible ; onglets synchronisés.
+//
+// API
+//   FINISHES, PLATFORMS, STORAGE_KEY, STORAGE_MESSAGES
+//   lecture   all() · get(id) · has(id) · qtyOf(id, finish?) · total(rec) · inSet(setId) · ownedBySet() · ownedByDex()
+//             ownedByName() · normName(s) · value(rec) · stats() · ensurePrices() · rev() · lastSave() · lastExport()
+//   écriture  setQty(card, finish, n) · add(card, finish, n = 1) · updateMeta(card)
+//   scellé    sealedAll() · sealedGet(id) · sealedSet(id, { qty, cost, at } | null)
+//   suivis    watching(id) · toggleWatch(id) → bool · watchList() → [id…]
+//             watchGet(id) → { since: 'YYYY-MM-DD' | null, target: € | null, note: string } | null
+//             watchSet(id, { target?, note? }) → { since, target, note }     (crée le suivi s'il manque ; clé absente = inchangée)
+//   ventes    salesAll() → [vente…] (la plus récente d'abord) · saleGet(id) → vente | undefined
+//             saleAdd(entry) → id · saleUpdate(id, patch) → bool · saleDel(id) → bool
+//             sellSealed(idProduit, { qty, price, fees?, ship?, platform?, at?, name? }) → id de la vente
+//             vente = { id, at, kind: 'sealed' | 'card', ref, finish?, name, qty, price /* € reçus, total */, fees, ship,
+//                       platform, cost /* € payés pour les exemplaires vendus | null */, bought? /* acheté le */ }
+//   ancien    legacySealed() · linkLegacySealed(map?) · needsFinishCheck() · repairFinishes(cards) · finishCheckDone()
+//   fichier   exportText() · exportFile() · importText(text) → { cards, updated, sealed, watch, sales, skipped, salesSkipped, saved }
+//             clearAll() → bool · migrate(doc, { strict })
+//   stockage  warm() · peekHasCards() · storageState() · corruptText(key?) · deleteBackup(key) · discardCorrupt()
+//             cleanLegacyCaches() ; événement window 'cardex:storage'
+//   on(fn)    fn(events) une fois par microtâche ; events :
+//             { type: 'qty', id, finish, before, after, added, removed } · { type: 'sealed', id } · { type: 'watch', id }
+//             { type: 'sales', id } · { type: 'reload' } (import, effacement, autre onglet, finitions de la v1)
+// Entrées invalides des fonctions nouvelles de la v3 (watchSet, sale*, sellSealed) : TypeError / RangeError, rien ne change.
 import { FINISHES as FIN } from '../data/finishes.js';
 import * as prices from '../data/prices.js';
 import { metaSync, setIdOf, cardSync } from '../data/catalog.js';
@@ -23,14 +53,38 @@ const toInt = (v, min, max) => {
   return Number.isInteger(n) && n >= min && n <= max ? n : null;
 };
 const toQty = v => toInt(v, 1, 999) || 0;
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+// montant en euros : nombre fini, 0 ≤ v < 10 000 000, arrondi au centime ; sinon null
+const MAX_EUR = 1e7;
+const money = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < MAX_EUR ? Math.round(v * 100) / 100 : null);
+// date 'YYYY-MM-DD' qui existe au calendrier (1990–2099) ; sinon ''
+const day = v => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+  const y = +v.slice(0, 4);
+  if (y < 1990 || y > 2099) return '';
+  return new Date(Date.UTC(y, +v.slice(5, 7) - 1, +v.slice(8, 10))).toISOString().slice(0, 10) === v ? v : '';
+};
+const pad = n => String(n).padStart(2, '0');
+const dayOf = ms => { const t = new Date(ms); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };   // jour local
+const today = () => dayOf(Date.now());
+// texte libre (note, nom d'une vente) : caractères de contrôle et d'inversion de sens retirés (retour à la ligne et
+// tabulation gardés), bords nettoyés ; strict (import) : un texte de plus de 200 caractères est refusé (vide)
+const CTRL = /[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g;
+// coupé à 200 sans garder une moitié d'emoji (paire de substitution), bords nettoyés encore après la coupe :
+// sinon le texte enregistré changerait à la relecture (migrate ne serait plus idempotente)
+const cut = s => { const t = s.slice(0, MAX_STR), c = t.charCodeAt(t.length - 1); return c >= 0xd800 && c <= 0xdbff ? t.slice(0, -1) : t; };
+const cleanText = (v, strict) => (typeof v !== 'string' || (strict && v.length > MAX_STR) ? '' : cut(v.replace(CTRL, '').trim()).trim());
 // seule base d'image gardée : TCGdex FR (le résolveur déduit l'anglais et Scrydex de l'id) ; une sauvegarde piégée
 // ne peut donc pas faire charger un autre hôte à chaque tuile
 const IMG_BASE = 'https://assets.tcgdex.net/fr/';
 const cleanUrl = v => (typeof v === 'string' && v.length <= MAX_STR && v.startsWith(IMG_BASE) && /^[\w:/.%!-]+$/.test(v) ? v : '');
 const cleanDex = v => (Array.isArray(v) ? [...new Set(v.map(x => toInt(x, 1, 2000)).filter(Boolean))].slice(0, 6) : []);
-const cleanTime = v => (Number.isFinite(v) && v > 0 && v < 4102444800000 ? Math.floor(v) : Date.now());
+const timeOk = v => Number.isFinite(v) && v > 0 && v < 4102444800000;
+// date d'ajout absente ou invalide : celle du document (savedAt), sinon maintenant (document sans date)
+const cleanTime = (v, dflt) => (timeOk(v) ? Math.floor(v) : dflt ?? Date.now());
 
-function cleanRecord(rec, key, strict) {
+function cleanRecord(rec, key, strict, t0) {
   if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return null;
   const id = typeof rec.id === 'string' ? rec.id : key;
   if (typeof id !== 'string' || id.length > MAX_STR || !ID_RE.test(id)) return null;
@@ -38,7 +92,7 @@ function cleanRecord(rec, key, strict) {
   if (rec.qty && typeof rec.qty === 'object') for (const f of FINISHES) { const n = toQty(rec.qty[f]); if (n) qty[f] = n; }
   if (!Object.keys(qty).length) return null;
   const setId = setIdOf(id);
-  const out = { id, qty, addedAt: cleanTime(rec.addedAt) };
+  const out = { id, qty, addedAt: cleanTime(rec.addedAt, t0) };
   for (const k of ['name', 'localId', 'setName', 'rarity', 'category']) {
     // à l'import : un texte trop long est refusé (vide), au chargement il est tronqué
     out[k] = strict ? (strOk(rec[k]) ? rec[k] : '') : str(rec[k]);
@@ -54,18 +108,64 @@ function cleanRecord(rec, key, strict) {
 function cleanSealed(key, e) {
   if (!e || typeof e !== 'object') return null;
   const raw = e.id ?? key;
-  const id = typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 ? raw : typeof raw === 'string' && PROD_RE.test(raw) ? raw : null;
+  const id = typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= Number.MAX_SAFE_INTEGER ? raw
+    : typeof raw === 'string' && PROD_RE.test(raw) ? raw : null;
   if (id === null) return null;
   const qty = toQty(e.qty);
   if (!qty) return null;
-  const cost = typeof e.cost === 'number' && Number.isFinite(e.cost) && e.cost >= 0 && e.cost < 1e7 ? Math.round(e.cost * 100) / 100 : null;
-  const at = typeof e.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.at) ? e.at : '';
-  return { id, qty, cost, at };
+  return { id, qty, cost: money(e.cost), at: day(e.at) };   // cost : prix d'achat à l'unité
 }
 
-const cleanWatchId = w => (typeof w === 'number' && Number.isInteger(w) && w >= 0 ? w : typeof w === 'string' && PROD_RE.test(w) ? w : null);
+const cleanWatchId = w => (typeof w === 'number' && Number.isInteger(w) && w >= 0 && w <= Number.MAX_SAFE_INTEGER ? w
+  : typeof w === 'string' && PROD_RE.test(w) ? w : null);
 
-const empty = () => ({ v: 2, cards: {}, sealed: {}, watch: [], savedAt: 0 });
+// détails d'un suivi (v3) ; since0 : date par défaut (suivi venu d'une v2 : jour de son dernier enregistrement)
+function cleanMeta(m, since0, strict) {
+  const o = plain(m) ? m : {};
+  const t = money(o.target);
+  return { since: day(o.since) || since0 || null, target: t ? t : null, note: cleanText(o.note, strict) };
+}
+const newMeta = () => ({ since: today(), target: null, note: '' });
+
+// ---------- journal des ventes (v3) ----------
+export const PLATFORMS = ['cardmarket', 'ebay', 'vinted', 'leboncoin', 'main-propre', 'autre'];
+const SALE_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+const MAX_SALES = 5000;               // ~1,2 Mo : le stockage (~5 Mo) est partagé par tout le domaine
+const saleIdOnce = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
+// montant facultatif : absent = valeur par défaut ; présent mais invalide = undefined (la vente est refusée)
+const optMoney = (v, dflt) => (v === undefined || v === null ? dflt : money(v) ?? undefined);
+
+// -> [vente, ''] ou [null, champ refusé]
+function checkSale(e, strict) {
+  if (!plain(e)) return [null, 'entrée'];
+  const id = typeof e.id === 'string' && SALE_ID_RE.test(e.id) ? e.id : null;
+  if (!id) return [null, 'id'];
+  const at = day(e.at);
+  if (!at) return [null, 'at'];
+  const kind = e.kind === 'sealed' || e.kind === 'card' ? e.kind : null;
+  if (!kind) return [null, 'kind'];
+  const ref = kind === 'sealed' ? cleanWatchId(e.ref)
+    : typeof e.ref === 'string' && e.ref.length <= MAX_STR && ID_RE.test(e.ref) ? e.ref : null;
+  if (ref === null) return [null, 'ref'];
+  const qty = toQty(e.qty);
+  if (!qty) return [null, 'qty'];
+  const price = money(e.price);
+  if (price === null) return [null, 'price'];
+  const fees = optMoney(e.fees, 0), ship = optMoney(e.ship, 0), cost = optMoney(e.cost, null);
+  if (fees === undefined) return [null, 'fees'];
+  if (ship === undefined) return [null, 'ship'];
+  if (cost === undefined) return [null, 'cost'];
+  const out = { id, at, kind, ref };
+  if (kind === 'card' && FINISHES.includes(e.finish)) out.finish = e.finish;
+  out.name = cleanText(e.name, strict);
+  Object.assign(out, { qty, price, fees, ship, platform: PLATFORMS.includes(e.platform) ? e.platform : 'autre', cost });
+  const bought = day(e.bought);
+  if (bought) out.bought = bought;
+  return [out, ''];
+}
+const cleanSale = (e, strict) => checkSale(e, strict)[0];
+
+const empty = () => ({ v: 3, cards: {}, sealed: {}, watch: [], watchMeta: {}, sales: [], savedAt: 0 });
 
 function cleanSealedMap(src, into) {
   let skipped = 0;
@@ -80,16 +180,23 @@ function cleanWatchList(src, into) {
   for (const w of src) { const id = cleanWatchId(w); if (id !== null && !seen.has(String(id))) { seen.add(String(id)); into.push(id); } }
 }
 
-// v1 (ou v2) -> v2 : fonction pure. Les prix enregistrés (v1) disparaissent : ils viennent des fichiers de cotes.
-// Le scellé de la v1 utilisait les identifiants TCGplayer, la v2 ceux de Cardmarket : les produits de la v1 sont gardés
-// à part (tcg) jusqu'à leur correspondance (linkLegacySealed), jamais perdus ni mélangés.
+// v1, v2 ou v3 -> v3 : fonction pure (même entrée, même sortie ; l'entrée n'est pas modifiée), idempotente. Seule
+// exception : une carte sans date d'ajout dans un document sans savedAt reçoit l'heure actuelle.
+// Les prix enregistrés (v1) disparaissent : ils viennent des fichiers de cotes.
+// Le scellé de la v1 utilisait les identifiants TCGplayer, la v2 et la v3 ceux de Cardmarket : les produits de la v1 sont
+// gardés à part (tcg) jusqu'à leur correspondance (linkLegacySealed), jamais perdus ni mélangés.
+// v2 -> v3 : chaque suivi reçoit ses détails { since, target: null, note: '' }, « depuis » = jour du dernier
+// enregistrement de la v2 (savedAt ; null s'il manque) ; le journal des ventes commence vide.
 export function migrate(d, { strict = false } = {}) {
   const out = empty();
   if (!d || typeof d !== 'object') return out;
+  const modern = Number.isInteger(d.v) && d.v >= 2;      // v2, v3 (ou plus récent : champs inconnus ignorés)
   let skipped = 0;
+  out.savedAt = Number.isFinite(d.savedAt) && d.savedAt >= 0 ? d.savedAt : 0;
+  const t0 = timeOk(out.savedAt) ? Math.floor(out.savedAt) : null;
   if (d.cards && typeof d.cards === 'object') {
     for (const [k, rec] of Object.entries(d.cards)) {
-      const r = cleanRecord(rec, k, strict);
+      const r = cleanRecord(rec, k, strict, t0);
       if (!r) { skipped++; continue; }
       const cur = out.cards[r.id];
       if (cur) for (const [f, n] of Object.entries(r.qty)) cur.qty[f] = Math.max(cur.qty[f] || 0, n);
@@ -97,7 +204,7 @@ export function migrate(d, { strict = false } = {}) {
     }
   }
   const tcg = { sealed: {}, watch: [] };
-  if (d.v === 2) {
+  if (modern) {
     skipped += cleanSealedMap(d.sealed, out.sealed);
     cleanWatchList(d.watch, out.watch);
     if (d.tcg && typeof d.tcg === 'object') { skipped += cleanSealedMap(d.tcg.sealed, tcg.sealed); cleanWatchList(d.tcg.watch, tcg.watch); }
@@ -106,11 +213,25 @@ export function migrate(d, { strict = false } = {}) {
     cleanWatchList(d.watch, tcg.watch);
   }
   if (Object.keys(tcg.sealed).length || tcg.watch.length) out.tcg = tcg;
-  out.savedAt = Number.isFinite(d.savedAt) ? d.savedAt : 0;
   if (Number.isFinite(d.exportedAt)) out.exportedAt = d.exportedAt;
+  // détails des suivis : un par produit suivi, rien pour un produit qui n'est plus suivi
+  const meta = plain(d.watchMeta) ? d.watchMeta : {};
+  const since0 = t0 ? dayOf(t0) : null;
+  for (const w of out.watch) out.watchMeta[String(w)] = cleanMeta(hasOwn(meta, String(w)) ? meta[String(w)] : null, since0, strict);
+  // journal des ventes : ventes valides seulement, une par identifiant, dans l'ordre du fichier
+  let salesSkipped = 0;
+  if (Array.isArray(d.sales)) {
+    const ids = new Set();
+    for (const s of d.sales) {
+      const e = out.sales.length < MAX_SALES ? cleanSale(s, strict) : null;
+      if (e && !ids.has(e.id)) { ids.add(e.id); out.sales.push(e); } else salesSkipped++;
+    }
+  }
   // données de la v1 : finitions à revoir d'après le catalogue (repairFinishes), une fois les séries chargées
-  if ((d.v !== 2 || d.fixFin === 1) && Object.keys(out.cards).length) out.fixFin = 1;
+  if ((!modern || d.fixFin === 1) && Object.keys(out.cards).length) out.fixFin = 1;
+  // rejetés (non énumérables) : skipped = cartes et produits scellés, salesSkipped = ventes
   Object.defineProperty(out, 'skipped', { value: skipped, enumerable: false });
+  Object.defineProperty(out, 'salesSkipped', { value: salesSkipped, enumerable: false });
   return out;
 }
 
@@ -316,10 +437,49 @@ if (typeof addEventListener === 'function') {
     let raw = e.key === null ? readRaw().raw : e.newValue;
     let d = null;
     try { d = raw ? JSON.parse(raw) : null; } catch { return; }   // écriture illisible : on garde la nôtre
+    const before = DATA;
     DATA = d && d.cards ? migrate(d) : empty();
+    if (before && d && d.cards && d.v === 2) keepFromOlderTab(DATA, before);
     state.readOnly = false; state.corruptRaw = null;
     emit({ type: 'reload' }, false);
   });
+}
+
+// Une version de Cardex d'avant la v3 encore ouverte dans un autre onglet (le temps d'un « Recharger ») lit nos données
+// comme une v1 : elle met le scellé Cardmarket de côté (tcg) et ne connaît ni les ventes ni les détails des suivis.
+// On les garde en mémoire (enregistrés à la prochaine modification, sans réécrire tout de suite : les deux onglets
+// se renverraient sinon la collection sans fin). Une collection vidée là-bas reste vide.
+function keepFromOlderTab(inc, cur) {
+  if (!Object.keys(inc.cards).length && !Object.keys(inc.sealed).length && !inc.watch.length && !inc.tcg) return;
+  const curTcg = cur.tcg || { sealed: {}, watch: [] };
+  const has = (list, w) => list.some(x => String(x) === String(w));
+  if (inc.tcg) {
+    for (const [k, s] of Object.entries(inc.tcg.sealed)) {
+      if (!cur.sealed[k] || curTcg.sealed[k]) continue;
+      if (!inc.sealed[k]) inc.sealed[k] = s;
+      delete inc.tcg.sealed[k];
+    }
+    inc.tcg.watch = inc.tcg.watch.filter(w => {
+      if (!has(cur.watch, w) || has(curTcg.watch, w)) return true;
+      if (!has(inc.watch, w)) inc.watch.push(w);
+      return false;
+    });
+    if (!Object.keys(inc.tcg.sealed).length && !inc.tcg.watch.length) delete inc.tcg;
+  }
+  // vrai reste de l'ancienne version (ids TCGplayer) : en relisant la v3 comme une v1, l'onglet d'avant la v3 jette
+  // `tcg` ; on le remet (ce qu'il aurait relié entre-temps est déjà dans le scellé : linkLegacySealed le retire de la liste)
+  const lostSealed = Object.entries(curTcg.sealed).filter(([k]) => !(inc.tcg && hasOwn(inc.tcg.sealed, k)));
+  const lostWatch = curTcg.watch.filter(w => !(inc.tcg && has(inc.tcg.watch, w)));
+  if (lostSealed.length || lostWatch.length) {
+    const t = (inc.tcg ??= { sealed: {}, watch: [] });
+    for (const [k, s] of lostSealed) t.sealed[k] = { ...s };
+    t.watch.push(...lostWatch);
+  }
+  const meta = {};
+  for (const w of inc.watch) meta[String(w)] = { ...(cur.watchMeta[String(w)] || inc.watchMeta[String(w)] || newMeta()) };
+  inc.watchMeta = meta;
+  const ids = new Set(inc.sales.map(s => s.id));
+  for (const s of cur.sales) if (!ids.has(s.id)) inc.sales.push({ ...s });
 }
 
 // ---------- lecture ----------
@@ -492,12 +652,119 @@ export function sealedSet(id, entry) {
 export const watching = id => D().watch.some(w => String(w) === String(id));
 export function toggleWatch(id) {
   const i = D().watch.findIndex(w => String(w) === String(id));
-  if (i >= 0) D().watch.splice(i, 1);
-  else { const c = cleanWatchId(id); if (c === null) return false; D().watch.push(c); }
+  if (i >= 0) { const [w] = D().watch.splice(i, 1); delete D().watchMeta[String(w)]; }
+  else { const c = cleanWatchId(id); if (c === null) return false; D().watch.push(c); D().watchMeta[String(c)] = newMeta(); }
   emit({ type: 'watch', id });
   return i < 0;
 }
 export const watchList = () => [...D().watch];
+
+// détails d'un suivi (copie) ; null si le produit n'est pas suivi
+export function watchGet(id) {
+  const w = D().watch.find(x => String(x) === String(id));
+  if (w === undefined) return null;
+  const m = D().watchMeta[String(w)];
+  return { since: m?.since ?? null, target: m?.target ?? null, note: m?.note ?? '' };
+}
+
+// objectif de prix (€ > 0, ou null pour l'enlever) et note (≤ 200 caractères) ; une clé absente garde sa valeur.
+// Crée le suivi s'il manque (« depuis » = aujourd'hui). -> les détails enregistrés (copie)
+export function watchSet(id, { target, note } = {}) {
+  const known = D().watch.find(x => String(x) === String(id));
+  const w = known !== undefined ? known : cleanWatchId(id);
+  if (w === null) throw new TypeError('Produit invalide');
+  const cur = known !== undefined ? D().watchMeta[String(w)] || newMeta() : newMeta();
+  const next = { ...cur };
+  if (target !== undefined) {
+    if (target === null || target === '') next.target = null;
+    else { const t = money(target); if (!t) throw new TypeError('Objectif de prix invalide'); next.target = t; }
+  }
+  if (note !== undefined) {
+    if (note !== null && typeof note !== 'string') throw new TypeError('Note invalide');
+    next.note = cleanText(note ?? '', false);
+  }
+  const changed = known === undefined || JSON.stringify(next) !== JSON.stringify(D().watchMeta[String(w)]);
+  if (known === undefined) D().watch.push(w);
+  D().watchMeta[String(w)] = next;
+  if (changed) emit({ type: 'watch', id: w });
+  return { ...next };
+}
+
+// ---------- journal des ventes ----------
+// copies, la plus récente d'abord (date de vente, puis ordre d'ajout)
+export function salesAll() {
+  const list = D().sales.map((s, i) => [s, i]);
+  list.sort((a, b) => (a[0].at < b[0].at ? 1 : a[0].at > b[0].at ? -1 : b[1] - a[1]));
+  return list.map(([s]) => ({ ...s }));
+}
+export const saleGet = id => { const s = D().sales.find(x => x.id === id); return s ? { ...s } : undefined; };
+
+// identifiant d'une nouvelle vente (heure + hasard, jamais celui d'une vente du journal)
+function newSaleId() {
+  let id = saleIdOnce();
+  while (D().sales.some(x => x.id === id)) id = saleIdOnce();
+  return id;
+}
+
+function saleOrThrow(e) {
+  const [s, bad] = checkSale(e, false);
+  if (!s) throw new TypeError(`Vente invalide (${bad})`);
+  return s;
+}
+
+// entry : { at? (aujourd'hui), kind, ref, finish?, name?, qty, price, fees? (0), ship? (0), platform? ('autre'), cost? (null),
+// bought? } ; l'identifiant est créé ici -> id
+export function saleAdd(entry) {
+  if (!plain(entry)) throw new TypeError('Vente invalide (entrée)');
+  if (D().sales.length >= MAX_SALES) throw new RangeError('Journal des ventes plein');
+  const s = saleOrThrow({ ...entry, id: newSaleId(), at: entry.at ?? today() });
+  D().sales.push(s);
+  emit({ type: 'sales', id: s.id });
+  return s.id;
+}
+
+// patch : champs à changer (undefined = inchangé, null = vidé pour finish, cost et bought) ; l'identifiant ne change pas.
+// -> false si la vente n'existe pas
+export function saleUpdate(id, patch) {
+  const i = D().sales.findIndex(x => x.id === id);
+  if (i < 0) return false;
+  const p = {};
+  if (plain(patch)) for (const [k, v] of Object.entries(patch)) if (v !== undefined) p[k] = v;
+  const s = saleOrThrow({ ...D().sales[i], ...p, id });
+  if (JSON.stringify(s) !== JSON.stringify(D().sales[i])) { D().sales[i] = s; emit({ type: 'sales', id }); }
+  return true;
+}
+
+export function saleDel(id) {
+  const i = D().sales.findIndex(x => x.id === id);
+  if (i < 0) return false;
+  D().sales.splice(i, 1);
+  emit({ type: 'sales', id });
+  return true;
+}
+
+// Vente d'une partie (ou de la totalité) d'un produit de « Mon scellé », en une seule opération (un seul
+// enregistrement) : la quantité possédée baisse, le prix d'achat des exemplaires vendus (prix à l'unité × qty, soit la
+// part qty/possédés du coût du lot) passe dans la vente, la date d'achat aussi (bought) ; tout vendre retire le produit.
+// qty > possédés, produit absent ou vente invalide : erreur, rien ne change. -> id de la vente
+export function sellSealed(productId, { qty, price, fees, ship, platform, at, name } = {}) {
+  const k = String(productId);
+  const lot = hasOwn(D().sealed, k) ? D().sealed[k] : null;
+  if (!lot) throw new RangeError('Ce produit n’est pas dans ton scellé');
+  const n = toInt(qty, 1, 999);
+  if (!n) throw new TypeError('Vente invalide (qty)');
+  if (n > lot.qty) throw new RangeError(`Tu n’en as que ${lot.qty}`);
+  if (D().sales.length >= MAX_SALES) throw new RangeError('Journal des ventes plein');
+  const cost = lot.cost == null ? null : Math.round(lot.cost * n * 100) / 100;
+  const s = saleOrThrow({ id: newSaleId(), at: at ?? today(), kind: 'sealed', ref: lot.id, name, qty: n, price, fees, ship,
+    platform, cost, bought: lot.at || null });
+  if (n === lot.qty) delete D().sealed[k];
+  else lot.qty -= n;
+  D().sales.push(s);
+  emit({ type: 'sealed', id: lot.id });
+  emit({ type: 'sales', id: s.id });
+  return s.id;
+}
 
 // Scellé de l'ancienne version (identifiants TCGplayer) pas encore relié à Cardmarket : { sealed: [entrée…], watch: [id…] }
 export const legacySealed = () => ({ sealed: Object.values(D().tcg?.sealed || {}), watch: [...(D().tcg?.watch || [])] });
@@ -525,7 +792,7 @@ export async function linkLegacySealed(map) {
   tcg.watch = tcg.watch.filter(w => {
     const id = to(w);
     if (id === null) return true;
-    if (!watching(id)) D().watch.push(id);
+    if (!watching(id)) { D().watch.push(id); D().watchMeta[String(id)] = newMeta(); }
     linked++;
     return false;
   });
@@ -552,9 +819,9 @@ function invertImgMap(d) {
 // l'importe fera la correction (sinon une carte holo seule resterait « Normale » pour de bon)
 export function exportText() {
   const d = D();
-  return JSON.stringify({ v: 2, app: 'cardex', exportedAt: new Date().toISOString(),
-    cards: d.cards, sealed: d.sealed, watch: d.watch, ...(d.tcg ? { tcg: d.tcg } : {}), ...(d.fixFin === 1 ? { fixFin: 1 } : {}),
-    savedAt: d.savedAt }, null, 1);
+  return JSON.stringify({ v: 3, app: 'cardex', exportedAt: new Date().toISOString(),
+    cards: d.cards, sealed: d.sealed, watch: d.watch, watchMeta: d.watchMeta, sales: d.sales,
+    ...(d.tcg ? { tcg: d.tcg } : {}), ...(d.fixFin === 1 ? { fixFin: 1 } : {}), savedAt: d.savedAt }, null, 1);
 }
 
 export function exportFile() {
@@ -572,14 +839,17 @@ export function exportFile() {
   return { name, size: text.length };
 }
 
-// Fusionne une sauvegarde (v1 ou v2) : pour chaque carte et finition, la plus grande quantité.
-// Tout est validé (finitions connues, quantités entières 1–999, textes ≤ 200 caractères, identifiants sûrs).
-export function importText(text) {
+// Fusionne une sauvegarde (v1, v2 ou v3) : pour chaque carte et finition, la plus grande quantité ; scellé et ventes :
+// ceux qui manquent (même produit ou même identifiant de vente : le nôtre est gardé) ; suivis : ceux qui manquent, et
+// pour un produit déjà suivi, l'objectif et la note s'ils sont vides ici, « depuis » le plus ancien.
+// Tout est validé (finitions connues, quantités entières 1–999, montants 0–10 000 000 €, textes ≤ 200 caractères,
+// dates réelles 'YYYY-MM-DD', plateformes connues, identifiants sûrs).
+export function importText(json) {
   let d;
-  try { d = JSON.parse(text); } catch { throw new Error('Fichier illisible : ce n’est pas une sauvegarde Cardex'); }
+  try { d = JSON.parse(json); } catch { throw new Error('Fichier illisible : ce n’est pas une sauvegarde Cardex'); }
   if (!d || typeof d !== 'object' || !d.cards || typeof d.cards !== 'object') throw new Error('Ce fichier n’est pas une sauvegarde Cardex');
   const inc = migrate(d, { strict: true });
-  let cards = 0, updated = 0, sealed = 0, watch = 0;
+  let cards = 0, updated = 0, sealed = 0, watch = 0, sales = 0, more = false;
   for (const r of Object.values(inc.cards)) {
     const cur = D().cards[r.id];
     if (!cur) { D().cards[r.id] = r; cards++; continue; }
@@ -592,7 +862,22 @@ export function importText(text) {
   }
   if (inc.fixFin && (cards || updated)) D().fixFin = 1;
   for (const [k, s] of Object.entries(inc.sealed)) if (!D().sealed[k]) { D().sealed[k] = s; sealed++; }
-  for (const w of inc.watch) if (!watching(w)) { D().watch.push(w); watch++; }
+  for (const w of inc.watch) {
+    const m = inc.watchMeta[String(w)];
+    const known = D().watch.find(x => String(x) === String(w));
+    if (known === undefined) { D().watch.push(w); D().watchMeta[String(w)] = { ...m }; watch++; continue; }
+    const cur = (D().watchMeta[String(known)] ??= newMeta());
+    if (cur.target == null && m.target != null) { cur.target = m.target; more = true; }
+    if (!cur.note && m.note) { cur.note = m.note; more = true; }
+    if (m.since && (!cur.since || m.since < cur.since)) { cur.since = m.since; more = true; }
+  }
+  const saleIds = new Set(D().sales.map(s => s.id));
+  let full = 0;                                            // journal plein : ventes non importées, comptées comme rejetées
+  for (const s of inc.sales) {
+    if (saleIds.has(s.id)) continue;
+    if (D().sales.length >= MAX_SALES) { full++; continue; }
+    saleIds.add(s.id); D().sales.push(s); sales++;
+  }
   // scellé de l'ancienne version (identifiants TCGplayer) : gardé à part, sans doublon
   if (inc.tcg) {
     const tcg = (D().tcg ??= { sealed: {}, watch: [] });
@@ -600,8 +885,8 @@ export function importText(text) {
     for (const w of inc.tcg.watch) if (!tcg.watch.some(x => String(x) === String(w))) { tcg.watch.push(w); watch++; }
   }
   // enregistré tout de suite : saved dit à l'écran si l'import est vraiment gardé (stockage plein…)
-  const ok = cards || updated || sealed || watch ? emitNow({ type: 'reload' }) : true;
-  return { cards, updated, sealed, watch, skipped: inc.skipped, saved: ok };
+  const ok = cards || updated || sealed || watch || sales || more ? emitNow({ type: 'reload' }) : true;
+  return { cards, updated, sealed, watch, sales, skipped: inc.skipped, salesSkipped: inc.salesSkipped + full, saved: ok };
 }
 
 // -> true si la collection vide est enregistrée

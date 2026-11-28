@@ -439,7 +439,9 @@ self.addEventListener('periodicsync', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(openApp(e.notification.data?.url || WishDB.URL || './#/marche/envies'));
+  // les envies sont dans l'onglet Acheter (une notification d'envie porte encore l'ancienne adresse du Marché)
+  const url = e.notification.data?.url;
+  e.waitUntil(openApp(!url || /#(\/marche\/envies|wishlist)(\?|$)/.test(url) ? './#/acheter/envies' : url));
 });
 
 // Une fenêtre de Cardex (le domaine github.io est partagé avec d'autres applis) : mise au premier plan tout de suite

@@ -60,6 +60,17 @@ export const PATHS = {
   award: '<circle cx="12" cy="8.5" r="6"/><path d="M15.48 13.39 17 22l-5-3-5 3 1.52-8.61"/>',
   swap: '<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',
   edit: '<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5zM15 5l4 4"/>',
+  // v3 (Acheter, Investir) : onglet Acheter = bag (recopié dans index.html), Investir = market
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  'calendar-plus': '<path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M16 2v4M8 2v4M3 10h18M19 16v6M16 19h6"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
+  store: '<path d="M2.5 9 4.5 4h15l2 5z"/><path d="M2.5 9v.5a3.17 2.6 0 0 0 6.33 0 3.17 2.6 0 0 0 6.34 0 3.17 2.6 0 0 0 6.33 0V9M4.5 13.5V21h15v-7.5M10 21v-4.5h4V21"/>',
+  percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  receipt: '<path d="M4 2v20l2.5-1.5L9 22l2.5-1.5L14 22l2.5-1.5L19 22l1-.6V2l-1 .6L16.5 1 14 2.5 11.5 1 9 2.5 6.5 1z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+  tag: '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 15 4-4 3 3 6-6"/>',
   // triangles pleins des variations de prix (viewBox 0 0 10 10) : jamais les caractères ▲▼
   up: { vb: '0 0 10 10', body: '<path d="M5 1.5 9 8.5H1z" fill="currentColor" stroke="none"/>' },
   down: { vb: '0 0 10 10', body: '<path d="M5 8.5 1 1.5h8z" fill="currentColor" stroke="none"/>' },

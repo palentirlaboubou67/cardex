@@ -2,6 +2,9 @@
 // data/market/hist/<h>.json ({ d: [dates], p: { id: [centimes…] } }). Lus par net.data() (hash du manifest).
 // eur null = « Pas de vente récente » ; low (« dès … ») seulement s'il est plausible (0,3× à 3× la cote).
 // c7 / c30 / c90 / c365 viennent de notre historique ; chg = date du dernier changement de cote (cotes figées).
+// nb = boosters dans le produit (null si inconnu) ; fs = date d'ajout du produit chez Cardmarket (null si inconnue).
+// Fichiers facultatifs (absents d'un ancien déploiement : null, jamais d'erreur) : data/market/index.json (indice du
+// scellé par ère, index()) et data/refs/prix.json (prix public indicatif et prix constaté par type, prixRefs()).
 import { data, NetError } from '../core/net.js';
 import { norm } from '../core/format.js';
 import * as prices from './prices.js';
@@ -44,6 +47,7 @@ function clean(p) {
     eur, low: eur && low && low >= 0.3 * eur && low <= 3 * eur ? low : null,
     c7: num(p.c7), c30: num(p.c30), c90: num(p.c90), c365: num(p.c365),
     first: pos(p.first), since: day(p.since), max: pos(p.max), chg: day(p.chg), h: str(p.h) || null,
+    nb: Number.isInteger(p.nb) && p.nb > 0 ? p.nb : null, fs: day(p.fs),
   };
   return out;
 }
@@ -290,5 +294,95 @@ export function ideas({ lang = 'int', watch = [] } = {}) {
   return out.filter(s => s.list.length);
 }
 
+// ---------- boosters ----------
+// nombre de boosters du produit (objet ou id) : display 36, demi-display 18, Coffret Dresseur d'élite 9 (8 ou 10
+// avant Écarlate et Violet), bundle 6, tripack 3, mini tin 2, booster 1… ; null si inconnu (jamais une estimation)
+export function boosters(p) {
+  const x = p && typeof p === 'object' ? p : get(p);
+  return x && Number.isInteger(x.nb) && x.nb > 0 ? x.nb : null;
+}
+// clé du produit dans data/refs/prix.json : 'tripack' pour un blister de 3 boosters, sinon son type
+export const refKey = p => (p?.k === 'blister' && boosters(p) === 3 ? 'tripack' : p?.k || null);
+
+// ---------- fichiers facultatifs ----------
+// null si le fichier manque (ancien déploiement, développement) ; rejette hors ligne sans copie (NetError), et l'appel
+// suivant réessaie
+function optional(path, prepare) {
+  return data(path).then(prepare, e => {
+    if (e instanceof NetError && e.kind === 'notfound') return null;
+    throw e;
+  });
+}
+
+// ---------- indice du scellé par ère (data/market/index.json) ----------
+// { v, base, built, eras: { sv: { name, all: { d: [dates], v: [indice], n: [produits] }, box?, etb? } } } | null
+// all = tous les types sauf cartons et boosters ; box = displays et demi-displays ; etb = Coffrets Dresseur d'élite.
+export const INDEX_GROUPS = ['all', 'box', 'etb'];
+let IP = null;
+function indexSeries(s) {
+  if (!s || !Array.isArray(s.d) || !Array.isArray(s.v)) return null;
+  const n = Array.isArray(s.n) ? s.n : [];
+  const out = { d: [], v: [], n: [] };
+  for (let i = 0; i < s.d.length; i++) {
+    const d = day(s.d[i]), v = pos(s.v[i]);
+    if (!d || v == null) continue;
+    out.d.push(d); out.v.push(v); out.n.push(Number.isInteger(n[i]) && n[i] >= 0 ? n[i] : 0);
+  }
+  return out.d.length ? out : null;
+}
+function prepIndex(j) {
+  if (!j || typeof j !== 'object' || !j.eras || typeof j.eras !== 'object') return null;
+  const eras = {};
+  for (const [id, e] of Object.entries(j.eras)) {
+    if (!/^[\w.-]+$/.test(id) || !e || typeof e !== 'object') continue;
+    const g = {};
+    for (const k of INDEX_GROUPS) { const s = indexSeries(e[k]); if (s) g[k] = s; }
+    if (g.all) eras[id] = { name: str(e.name) || id, ...g };
+  }
+  return { v: j.v, base: day(j.base), built: day(j.built), eras };
+}
+export function index() {
+  IP ??= optional('data/market/index.json', prepIndex).catch(e => { IP = null; throw e; });
+  return IP;
+}
+// points d'une série pour lineChart : [{ d, v, n }] ; [] si l'ère ou le groupe manque
+export function indexPoints(idx, era, group = 'all') {
+  const s = idx?.eras?.[era]?.[group];
+  return s ? s.d.map((d, i) => ({ d, v: s.v[i], n: s.n[i] })) : [];
+}
+
+// ---------- prix de référence par type (data/refs/prix.json, tenu à la main) ----------
+// { v, updated, labels: { pp, constate }, kinds: { etb: { pp: ref | null, constate: ref | null }, tripack: … } } | null
+// ref = { eur, date, basis, basisName, where, approx, src: { name, url } } ; pp = prix public indicatif,
+// constate = prix constaté (les deux sources ne concordent pas toujours : afficher celle demandée, avec sa source)
+const REF_KINDS = [...Object.keys(KIND), 'tripack'];
+let RP = null;
+function refEntry(r) {
+  const eur = pos(r?.eur);
+  if (eur == null) return null;
+  const s = r.src && typeof r.src === 'object' ? r.src : {};
+  return {
+    eur, date: day(r.date), basis: str(r.basis) || null, basisName: str(r.basisName) || null,
+    where: str(r.where) || null, approx: r.approx === true,
+    src: { name: str(s.name), url: /^https:\/\//.test(s.url) ? s.url : '' },
+  };
+}
+function prepRefs(j) {
+  if (!j || typeof j !== 'object' || !j.kinds || typeof j.kinds !== 'object') return null;
+  const kinds = {};
+  for (const k of REF_KINDS) {
+    const e = j.kinds[k];
+    if (!e || typeof e !== 'object') continue;
+    const pp = refEntry(e.pp), constate = refEntry(e.constate);
+    if (pp || constate) kinds[k] = { pp, constate };
+  }
+  const labels = { pp: str(j.labels?.pp) || 'prix public indicatif', constate: str(j.labels?.constate) || 'prix constaté' };
+  return { v: j.v, updated: day(j.updated), labels, kinds };
+}
+export function prixRefs() {
+  RP ??= optional('data/refs/prix.json', prepRefs).catch(e => { RP = null; throw e; });
+  return RP;
+}
+
 // Pour les tests
-export function _reset() { DB = null; P = null; HIST.clear(); }
+export function _reset() { DB = null; P = null; IP = null; RP = null; HIST.clear(); }

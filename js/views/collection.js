@@ -1,15 +1,16 @@
-// Collection (racine de l'onglet) : onglets principaux Cartes · Pokédex · Doubles · Succès (W-I…W-L).
+// Collection (racine de l'onglet) : onglets principaux Cartes · Pokédex · Doubles · Succès (W-I…W-L), puis Decks
+// (vue decks, même rangée : js/components/ptabs.js).
 // Chaque section a son conteneur, gardé : passer d'une section à l'autre ne refait rien si rien n'a changé.
 // Sections dans js/views/collection/ (Cartes chargée avec la vue ; les autres à la demande, préchargées au repos).
 // Collection modifiée : la section affichée corrige son DOM en place ; les autres sont refaites à leur prochain affichage.
-import { setBar, primaryTabs, updateAction, setProgress } from '../core/appbar.js';
+import { setBar, updateAction, setProgress } from '../core/appbar.js';
 import { depth } from '../core/router.js';
-import { setHTML } from '../core/dom.js';
 import { infoSheet } from '../core/sheet.js';
 import { whenIdle } from '../core/idle.js';
 import * as prices from '../data/prices.js';
 import * as col from '../state/collection.js';
 import { create as createCartes } from './collection/cartes.js';
+import { collectionTabs } from '../components/ptabs.js';
 
 const SECTIONS = [
   { key: 'cartes', label: 'Cartes' },
@@ -23,7 +24,6 @@ const LOAD = {
   doubles: () => import('./collection/doubles.js'),
   succes: () => import('./collection/succes.js'),
 };
-const href = k => `#/collection/${k}`;
 
 let el = null, cur = null, signal = null, prefetched = false;
 const secs = {};          // clé -> section créée
@@ -60,15 +60,8 @@ function bar(key, r) {
   setBar(cfg);
 }
 
-function tabs(key) {
-  const slot = el.querySelector('.ptabs-slot');
-  const nav = slot.querySelector('.ptabs');
-  if (!nav) { setHTML(slot, primaryTabs(SECTIONS.map(s => ({ href: href(s.key), label: s.label })), href(key), 'Sections de la collection')); return; }
-  // déjà là : seul l'onglet courant change (le focus clavier reste sur le lien touché)
-  for (const a of nav.querySelectorAll('a')) {
-    if (a.getAttribute('href') === href(key)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  }
-}
+// rangée partagée avec Decks ; déjà là : seul l'onglet courant change (le focus clavier reste sur le lien touché)
+const tabs = key => collectionTabs(el.querySelector('.ptabs-slot'), key);
 
 export default {
   mount(section_) {
@@ -98,6 +91,7 @@ export default {
     signal = r.signal;
     // barre gardée par main.js : refaite, la même adresse peut être une racine (onglet) ou empilée (← ou pas)
     bar(cur, r);
+    tabs(cur);                  // lien de Decks : sa dernière adresse
     try { secs[cur]?.resume?.(); } catch (e) { console.error(e); }
   },
 

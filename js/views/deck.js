@@ -183,7 +183,7 @@ async function wishButton() {
   const left = have ? todo.filter(r => !have.has(r.c.id)).length : todo.length;
   const focused = box.contains(document.activeElement);
   if (left && box.querySelector('[data-wish]')) { box.querySelector('[data-wish]').disabled = busy; }
-  else setHTML(box, left ? addBtn() : html`<a class="btn" href="#/marche/envies" data-push>${icon('check')}Manquantes dans tes envies</a>`);
+  else setHTML(box, left ? addBtn() : html`<a class="btn" href="#/acheter/envies" data-push>${icon('check')}Manquantes dans tes envies</a>`);
   if (focused && !box.contains(document.activeElement)) box.querySelector('.btn')?.focus({ preventScroll: true });
   if (acts) acts.hidden = false;
 }

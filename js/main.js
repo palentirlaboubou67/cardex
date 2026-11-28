@@ -34,14 +34,17 @@ export function applyTheme(t = prefs.get('theme', 'auto')) {
 // (refaite à son prochain affichage) : une vue qui montre la collection doit donc définir onChange.
 const FILES = {
   collection: 'collection', poke: 'pokemon', settings: 'reglages', sets: 'series', set: 'serie', card: 'carte',
-  scan: 'scanner', market: 'marche', product: 'produit', decks: 'decks', deck: 'deck',
+  scan: 'scanner', buy: 'acheter', release: 'sortie', product: 'produit', invest: 'investir', tool: 'outil',
+  decks: 'decks', deck: 'deck',
 };
+// Decks est une section de Collection (même rangée d'onglets) : même titre que les autres sections
 const TITLES = {
   collection: 'Collection', poke: 'Pokémon', settings: 'Réglages', sets: 'Séries', set: 'Série', card: 'Carte',
-  scan: 'Scanner', market: 'Marché', product: 'Produit', decks: 'Decks', deck: 'Deck',
+  scan: 'Scanner', buy: 'Acheter', release: 'Sortie', product: 'Produit', invest: 'Investir', tool: 'Outil',
+  decks: 'Collection', deck: 'Deck',
 };
 // vues qui affichent des images de cartes : leur premier affichage attend un peu la table des images
-const IMG_VIEWS = new Set(['collection', 'poke', 'set', 'card', 'market', 'decks', 'deck']);
+const IMG_VIEWS = new Set(['collection', 'poke', 'set', 'card', 'buy', 'invest', 'decks', 'deck']);
 const views = new Map();            // nom -> { el, mod, loading, hash, bar, ok, stale, shows }
 const log = [];                     // « hash|onglet » de chaque rendu (tests)
 let outlet = null, current = null, token = 0, rendering = 0, ctl = null;
@@ -90,17 +93,23 @@ function section(name) {
   return v;
 }
 
-// Feuille de style d'une vue (css/views/<fichier>.css) : ajoutée à sa première visite, pas au démarrage (les six
-// feuilles font ~16 Ko gzip avant le premier écran, SPEC §12 : 180 Ko). Chargée en même temps que le module de la vue ;
-// show() attend les deux (jamais d'écran sans style). Les vues d'un même onglet partagent leur feuille.
+// Feuilles de style d'une vue (css/views/<fichier>.css) : ajoutées à sa première visite, pas au démarrage (les
+// feuilles font ~16 Ko gzip avant le premier écran, SPEC §12 : 180 Ko). Chargées en même temps que le module de la vue ;
+// show() attend le tout (jamais d'écran sans style). Les vues d'un même onglet partagent leurs feuilles.
+// marche.css reste la feuille commune du scellé, des envies et des cotes (classes mk-*, sections .mk-view/.mk-sec) :
+// Acheter, Investir, Sortie, Outil et Produit la chargent, puis leur feuille propre (SPEC-ETAPE1 §2).
 const CSS_OF = {
   collection: 'collection', poke: 'collection', settings: 'collection', sets: 'series', set: 'series', card: 'carte',
-  scan: 'scanner', market: 'marche', product: 'marche', decks: 'decks', deck: 'decks',
+  scan: 'scanner', buy: ['marche', 'acheter', 'sorties'], release: ['marche', 'sorties'], product: ['marche', 'acheter'],
+  invest: ['marche', 'investir'], tool: ['marche', 'outil'], decks: 'decks', deck: 'decks',
 };
 const sheets = new Map();           // fichier -> promesse (rejetée si la feuille n'a pas pu être chargée)
 function viewCss(name) {
   const f = CSS_OF[name];
   if (!f) return null;
+  return Array.isArray(f) ? Promise.all(f.map(cssFile)) : cssFile(f);
+}
+function cssFile(f) {
   if (!sheets.has(f)) {
     const href = `css/views/${f}.css`;
     sheets.set(f, new Promise((res, rej) => {
@@ -167,6 +176,9 @@ async function renderRoute(r, tab, info = {}) {
   const ac = ctl = new AbortController();
   r.signal = ac.signal;
   rendering++;
+  // onglet principal touché au clavier qui mène à une autre vue (Collection › Decks) : le focus va sur le même onglet
+  // de la nouvelle vue plutôt que sur le titre
+  const fromTabs = info.kind === 'replace' && !!document.activeElement?.closest?.('main .ptabs');
   try {
     log.push(`${r.hash}|${tab}`);
     if (log.length > 400) log.splice(0, 200);
@@ -209,7 +221,9 @@ async function renderRoute(r, tab, info = {}) {
       v.bar = getBar();
     }
     if (my !== token) return;
-    if (info.kind && info.kind !== 'start' && info.kind !== 'refresh' && (info.kind !== 'replace' || prev !== r.view)) focusTitle();
+    const tabFocus = fromTabs && prev !== r.view ? views.get(r.view)?.el.querySelector('.ptabs [aria-current="page"]') : null;
+    if (tabFocus) tabFocus.focus({ preventScroll: true });
+    else if (info.kind && info.kind !== 'start' && info.kind !== 'refresh' && (info.kind !== 'replace' || prev !== r.view)) focusTitle();
   } finally {
     rendering--;
   }
@@ -228,7 +242,7 @@ function onClick(e) {
   const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
   if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
   if (a.dataset.tab) { e.preventDefault(); router.switchTab(a.dataset.tab); return; }
-  const href = a.getAttribute('href');
+  const href = router.redirect(a.getAttribute('href'));        // ancienne adresse (Marché, Decks) : la nouvelle
   if (!href.startsWith('#/')) return;
   e.preventDefault();
   if (href === location.hash) return;
@@ -238,17 +252,44 @@ function onClick(e) {
   router.go(href);
 }
 
-// ---------- Pastille du Marché : une envie est dans sa fourchette ----------
-let marketAlert = false;
-export const hasMarketAlert = () => marketAlert;
-export async function refreshMarketBadge() {
+// ---------- Pastilles des onglets du bas (SPEC-ETAPE1 §3) ----------
+// setTabBadge(tab, key, on, srText) : plusieurs sources (clés) par onglet ; le point est affiché si une clé au moins
+// est active, et le nom accessible de l'onglet reçoit les textes des clés actives (« Acheter, une envie est dans ta
+// fourchette, nouvelle sortie annoncée »). Chaque changement publie 'cardex:badge' (detail { tab, key, on }) : les
+// conteneurs (Acheter, Investir) mettent le point de la sous-section de même clé. tabBadge(tab, key?) le lit.
+// Un module qui n'est pas une vue (données, page de test) publie plutôt 'cardex:tab-badge' (même detail, avec srText)
+// au lieu d'importer main.js.
+const badges = new Map();           // onglet -> Map(clé -> texte pour les lecteurs d'écran)
+export function setTabBadge(tab, key, on, srText = '') {
+  if (!router.ROOT[tab] || !key) return;
+  let m = badges.get(tab);
+  if (!m) badges.set(tab, m = new Map());
+  const text = String(srText || '');
+  if (on ? m.get(key) === text : !m.has(key)) return;            // rien ne change
+  if (on) m.set(key, text); else m.delete(key);
+  paintBadge(tab);
+  document.dispatchEvent(new CustomEvent('cardex:badge', { detail: { tab, key, on: !!on } }));
+}
+export const tabBadge = (tab, key) => (key == null ? !!badges.get(tab)?.size : !!badges.get(tab)?.has(key));
+function paintBadge(tab) {
+  const a = document.querySelector(`.tabbar [data-tab="${tab}"]`);
+  if (!a) return;
+  const m = badges.get(tab);
+  const on = !!m?.size;
+  if (!a.querySelector('.bdg')) a.insertAdjacentHTML('beforeend', '<i class="bdg" aria-hidden="true" hidden></i><span class="sr bdg-sr" hidden></span>');
+  const sr = a.querySelector('.bdg-sr');
+  a.querySelector('.bdg').hidden = !on;
+  sr.hidden = !on;
+  sr.textContent = on ? [...m.values()].filter(Boolean).map(t => `, ${t}`).join('') : '';
+}
+document.addEventListener('cardex:tab-badge', e => { const d = e.detail || {}; setTabBadge(d.tab, d.key, d.on, d.srText); });
+
+// pastille « une envie est dans sa fourchette » : onglet Acheter et sous-section Envies
+const WISH_SR = 'une envie est dans ta fourchette';
+export async function refreshWishBadge() {
   let on = false;
   try { on = (await window.WishDB?.all?.() || []).some(w => w?.inRange); } catch {}
-  marketAlert = on;
-  const t = document.querySelector('.tabbar [data-tab="market"]');
-  t?.querySelector('.bdg')?.toggleAttribute('hidden', !on);
-  t?.querySelector('.bdg-sr')?.toggleAttribute('hidden', !on);
-  document.dispatchEvent(new CustomEvent('cardex:badge', { detail: { market: on } }));
+  setTabBadge('buy', 'envies', on, WISH_SR);
   return on;
 }
 
@@ -266,14 +307,14 @@ async function maybeCheckWishes() {
   try { localStorage.setItem(WISH_KEY, String(Date.now())); } catch {}
   let hits = [];
   try { hits = (await W.check()) || []; } catch { return; }
-  await refreshMarketBadge();
+  await refreshWishBadge();
   document.dispatchEvent(new CustomEvent('cardex:wishes', { detail: { hits } }));
   if (!hits.length) return;
   if ('Notification' in window && Notification.permission === 'granted') {
     try { const reg = await navigator.serviceWorker?.getRegistration?.(); if (reg) await W.notify(reg, hits); } catch {}
   }
   toast(hits.length === 1 ? `${hits[0].name} est dans ta fourchette` : `${hits.length} cartes sont dans ta fourchette`,
-    { action: 'Voir', onAction: () => router.go('#/marche/envies') });
+    { action: 'Voir', onAction: () => router.go('#/acheter/envies') });
 }
 
 // ---------- Enregistrement de la collection en échec : toast persistant (« Exporter ») ----------
@@ -312,7 +353,7 @@ function registerSW() {
   sw.addEventListener('message', e => {
     if (e.data?.type !== 'navigate' || typeof e.data.url !== 'string') return;
     let h = '';
-    try { h = new URL(e.data.url, location.href).hash; } catch { return; }
+    try { h = router.redirect(new URL(e.data.url, location.href).hash); } catch { return; }
     const r = router.parse(h);
     if (!r || h === location.hash) return;
     if (r.root && r.tab !== router.currentTab()) router.openRoot(h); else router.go(h);
@@ -392,12 +433,12 @@ function idleTasks() {
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
     safe(() => navigator.storage?.persisted?.().then(p => p || navigator.storage.persist()).catch(() => {}));
   }
-  safe(() => window.WishDB?.on?.(() => { refreshMarketBadge(); }));   // envie ajoutée, retirée ou vérifiée
-  refreshMarketBadge().then(() => maybeCheckWishes());
+  safe(() => window.WishDB?.on?.(() => { refreshWishBadge(); }));   // envie ajoutée, retirée ou vérifiée
+  refreshWishBadge().then(() => maybeCheckWishes());
   registerSW();
-  // les racines des onglets se chargent d'avance : changer d'onglet est immédiat
+  // les racines des onglets (et Decks, section de Collection) se chargent d'avance : changer d'onglet est immédiat
   whenIdle(() => {
-    for (const n of ['collection', 'sets', 'scan', 'market', 'decks']) {
+    for (const n of ['collection', 'sets', 'scan', 'buy', 'invest', 'decks']) {
       import(`./views/${FILES[n]}.js`).catch(() => {});
       viewCss(n)?.catch(() => {});
     }
@@ -414,6 +455,7 @@ const settled = async () => {
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 };
 async function open(hash) {                // navigue comme une personne (onglet, puis lien)
+  hash = router.redirect(hash);
   const r = router.parse(hash);
   if (!r) { location.hash = hash; return settled(); }
   if (r.root) {
@@ -435,9 +477,9 @@ async function boot() {
   document.addEventListener('click', onClick);
   safe(() => collection.on(onCollection));
   safe(watchStorage);
-  window.__cardex = { router, sheet, toast, views, log, settled, open, applyTheme, refreshMarketBadge, version: 2 };
+  window.__cardex = { router, sheet, toast, views, log, settled, open, applyTheme, refreshWishBadge, setTabBadge, tabBadge, version: 2 };
   // squelette tout de suite ; le module de la première vue se charge pendant que la table des images arrive
-  const first = router.parse() || router.parse(router.LEGACY[location.hash] || '');
+  const first = router.parse(router.redirect(location.hash));
   outlet.insertAdjacentHTML('afterbegin', bootSkeleton(first?.view || (safe(() => collection.peekHasCards()) ? 'collection' : 'scan')));
   if (first) { import(`./views/${FILES[first.view]}.js`).catch(() => {}); viewCss(first.view)?.catch(() => {}); }
   images.ready.then(() => {
