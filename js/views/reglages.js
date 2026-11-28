@@ -47,11 +47,11 @@ function download(text, name) {
 function contents() {
   const recs = col.all();
   const st = col.stats();
-  const sealed = col.sealedAll().length, watch = col.watchList().length;
+  const sealed = col.sealedAll().length, watch = col.watchList().length, sales = col.salesAll().length;
   const last = col.lastExport(), saved = col.lastSave();
   const late = backup.overdue();
-  const what = [plural(st.total, 'carte', 'cartes'), sealed ? plural(sealed, 'produit scellé', 'produits scellés') : '', watch ? plural(watch, 'produit suivi', 'produits suivis') : ''].filter(Boolean).join(', ');
-  return { recs, st, sealed, watch, last, saved, late, what };
+  const what = [plural(st.total, 'carte', 'cartes'), sealed ? plural(sealed, 'produit scellé', 'produits scellés') : '', watch ? plural(watch, 'produit suivi', 'produits suivis') : '', sales ? plural(sales, 'vente', 'ventes') : ''].filter(Boolean).join(', ');
+  return { recs, st, sealed, watch, sales, last, saved, late, what };
 }
 
 // action de l'alerte de stockage : « Exporter » quand l'enregistrement échoue (la collection en mémoire est la bonne) ;
@@ -104,7 +104,7 @@ function render() {
 
     <h2 class="sect">Zone sensible</h2>
     <div class="group">
-      <button type="button" class="row danger" data-act="clear"${c.recs.length || c.sealed || c.watch ? '' : ' disabled'}><span class="lead">${icon('trash')}</span><span class="body"><span class="t">Tout effacer</span><span class="s"><span>Cartes, scellé et produits suivis de cet appareil</span></span></span></button>
+      <button type="button" class="row danger" data-act="clear"${c.recs.length || c.sealed || c.watch || c.sales ? '' : ' disabled'}><span class="lead">${icon('trash')}</span><span class="body"><span class="t">Tout effacer</span><span class="s"><span>Cartes, scellé, produits suivis et ventes de cet appareil</span></span></span></button>
     </div>`);
 }
 

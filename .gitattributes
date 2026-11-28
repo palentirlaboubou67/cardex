@@ -7,3 +7,5 @@
 *.bin binary
 *.wasm binary
 *.gz binary
+# Agenda (RFC 5545) : fins de ligne CRLF obligatoires
+*.ics text eol=crlf

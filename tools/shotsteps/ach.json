@@ -1,0 +1,30 @@
+{
+  "about": "ACH (v3 étape 1, SPEC-ETAPE1 §4.2, §5.3, §6) : Acheter › Scellé (catalogue sans les pistes, « dès X € · toutes langues », « À venir », recherche, vide, ⓘ, ancienne adresse vue=pistes), Envies (ⓘ), fiche produit (prix par booster, Mon scellé et « J'ai vendu », Suivi et sa feuille, « Où acheter » et son ⓘ, introuvable), fiche carte (cellule de prix, feuille « Acheter cette carte »).",
+  "steps": [
+    {"name": "ach-scelle", "hash": "#/acheter/scelle", "wait": 1500},
+    {"name": "ach-scelle-etb", "hash": "#/acheter/scelle?type=etb", "wait": 1200},
+    {"name": "ach-scelle-recherche", "hash": "#/acheter/scelle?q=151", "wait": 1200},
+    {"name": "ach-scelle-vide", "hash": "#/acheter/scelle?q=zzzzzzzz", "wait": 1000, "content": ".empty"},
+    {"name": "ach-scelle-info", "hash": "#/acheter/scelle", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "ach-scelle-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "ach-scelle-ancienne-vue", "hash": "#/acheter/scelle?vue=pistes", "wait": 1200},
+    {"name": "ach-envies", "hash": "#/acheter/envies", "wait": 800},
+    {"name": "ach-envies-info", "hash": "#/acheter/envies", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "ach-envies-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "ach-produit", "hash": "#/produit/903955", "wait": 1500},
+    {"name": "ach-produit-ou-acheter", "hash": "#/produit/903955", "wait": 1200, "actions": [["eval", "() => document.querySelector('#v-product .ach-wtb').scrollIntoView()"], ["wait", 400]]},
+    {"name": "ach-produit-ou-acheter-info", "actions": [["click", "#v-product [data-shops-info]"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "ach-produit-ou-acheter-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "ach-produit-suivre", "hash": "#/produit/903955", "wait": 1200, "actions": [["click", "#v-product [data-follow]"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "ach-produit-suivre-saisi", "actions": [["fill", "dialog.sheet[open] input[name=target]", "60,00"], ["fill", "dialog.sheet[open] input[name=note]", "Pour compléter la série"], ["click", "dialog.sheet[open] button[type=submit]"], ["wait", 600], ["eval", "() => document.querySelector('#v-product .ach-fol').scrollIntoView({ block: 'center' })"], ["wait", 300]]},
+    {"name": "ach-produit-possede", "hash": "#/produit/903956", "wait": 1200, "actions": [["eval", "async () => { const c = await import('./js/state/collection.js'); c.sealedSet(903956, { qty: 2, cost: 150, at: '2026-11-07' }); }"], ["wait", 400], ["eval", "() => document.querySelector('#v-product .mk-own').scrollIntoView({ block: 'center' })"], ["wait", 300]]},
+    {"name": "ach-produit-vendu", "actions": [["click", "#v-product [data-sell]"], ["waitfor", "dialog.sheet[open]"], ["wait", 500]]},
+    {"name": "ach-produit-vendu-fermee", "actions": [["key", "Escape"], ["wait", 400], ["eval", "async () => { const c = await import('./js/state/collection.js'); c.sealedSet(903956, null); if (c.watching(903955)) c.toggleWatch(903955); }"], ["wait", 300]]},
+    {"name": "ach-produit-introuvable", "hash": "#/produit/1", "wait": 1000, "content": ".empty"},
+    {"name": "ach-carte", "hash": "#/carte/sv03.5-025", "wait": 1500, "actions": [["eval", "() => document.querySelector('#v-card [data-part=price]').scrollIntoView()"], ["wait", 400]]},
+    {"name": "ach-carte-acheter", "hash": "#/carte/sv03.5-025", "wait": 1500, "actions": [["waitfor", "#v-card [data-buy]"], ["click", "#v-card [data-buy]"], ["waitfor", "dialog.sheet[open] .wtb-a"], ["wait", 400]]},
+    {"name": "ach-carte-acheter-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "ach-carte-info", "hash": "#/carte/sv03.5-025", "wait": 1500, "actions": [["waitfor", "#v-card [data-info]"], ["click", "#v-card [data-info]"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "ach-carte-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]}
+  ]
+}

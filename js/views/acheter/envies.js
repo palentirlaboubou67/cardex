@@ -21,6 +21,7 @@ let focusAt = null;          // après une suppression au clavier : le focus va 
 // « Voir sur Cardmarket » : recherche par le nom anglais (SPEC §8) ; le nom français tant qu'il n'est pas connu
 const EN = new Map(), tried = new Set();       // id -> nom anglais, pour la session
 const enOf = w => (typeof w.en === 'string' && w.en) || EN.get(w.id) || '';
+const LOW_Q = 'toutes langues, tous états';
 const cmUrl = w => `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(enOf(w) || w.name || '')}`;
 
 // ---------- notifications ----------
@@ -52,11 +53,13 @@ function wishHTML(w) {
   const total = w.setTotal || metaSync(w.setId)?.total || 0;
   const no = cardNo(w.localId, total);
   const fin = LABEL[w.variant] || w.variant || 'Normale';
+  // prix d'alerte : l'offre la moins chère de Cardmarket, toutes langues et tous états (SPEC-ETAPE1 §1.8)
+  const low = w.low != null ? `dès ${eur(w.low)} · ${LOW_Q}` : '';
   const status = w.inRange
     ? html`<span class="mk-ok">${icon('check', { size: 14 })}<span>Dans ta fourchette · ${range(w)}</span></span>`
     : html`<span>Voulu ${range(w)} · ${w.low == null ? (w.checkedAt ? 'prix inconnu' : 'pas encore vérifié') : 'pas encore'}</span>`;
-  const label = [w.name, w.setName, no, fin, w.low != null ? `dès ${eur(w.low)}` : 'prix inconnu', w.inRange ? 'dans ta fourchette' : `voulu ${range(w)}`].filter(Boolean).join(', ');
-  return html`<div class="row mk-wrow${w.inRange ? ' ok' : ''}" data-key="${w.key}"><a class="mk-wlink" href="${cardHref(w.id, w.variant && w.variant !== 'normal' ? w.variant : null)}" aria-label="${label}"><span class="thumb">${imgHTML(card, { q: 'low' })}</span><span class="body"><span class="t">${w.name}</span><span class="s"><span>${[w.setName, no].filter(Boolean).join(' · ')}</span><span class="mk-fin"><i class="${DOT[w.variant] || 'fd'}" aria-hidden="true"></i>${fin}</span></span><span class="s mk-wst">${status}</span></span></a><span class="end mk-wend"><span class="price">${w.low != null ? eur(w.low) : '—'}</span><span class="mk-wacts"><a class="ibtn sm" href="${cmUrl(w)}" data-cm="${w.key}" target="_blank" rel="noopener" aria-label="Voir ${w.name} sur Cardmarket">${icon('external')}</a><button type="button" class="ibtn sm" data-del="${w.key}" aria-label="Retirer ${w.name} de tes envies">${icon('trash')}</button></span></span></div>`;
+  const label = [w.name, w.setName, no, fin, w.low != null ? `en vente dès ${eur(w.low)}, ${LOW_Q}` : 'prix inconnu', w.inRange ? 'dans ta fourchette' : `voulu ${range(w)}`].filter(Boolean).join(', ');
+  return html`<div class="row mk-wrow${w.inRange ? ' ok' : ''}" data-key="${w.key}"><a class="mk-wlink" href="${cardHref(w.id, w.variant && w.variant !== 'normal' ? w.variant : null)}" aria-label="${label}"><span class="thumb">${imgHTML(card, { q: 'low' })}</span><span class="body"><span class="t">${w.name}</span><span class="s"><span>${[w.setName, no].filter(Boolean).join(' · ')}</span><span class="mk-fin"><i class="${DOT[w.variant] || 'fd'}" aria-hidden="true"></i>${fin}</span></span><span class="s mk-wst">${status}</span>${low ? html`<span class="s mk-wst ach-wlow"><span>${low}</span></span>` : ''}</span></a><span class="end mk-wend"><span class="price">${w.low != null ? eur(w.low) : '—'}</span><span class="mk-wacts"><a class="ibtn sm" href="${cmUrl(w)}" data-cm="${w.key}" target="_blank" rel="noopener noreferrer" aria-label="Voir ${w.name} sur Cardmarket (s’ouvre dans un nouvel onglet)">${icon('external')}</a><button type="button" class="ibtn sm" data-del="${w.key}" aria-label="Retirer ${w.name} de tes envies">${icon('trash')}</button></span></span></div>`;
 }
 
 function headHTML() {
@@ -75,7 +78,7 @@ function render() {
   }
   const sorted = list.slice().sort((a, b) => (b.inRange - a.inRange) || ((b.createdAt || 0) - (a.createdAt || 0)));
   const body = sorted.length
-    ? html`${headHTML()}<div class="group mk-list mk-wlist">${sorted.map(wishHTML)}</div><p class="caption mk-credit">Prix : offre la moins chère en vente sur Cardmarket, toutes langues et états.</p>`
+    ? html`${headHTML()}<div class="group mk-list mk-wlist">${sorted.map(wishHTML)}</div><p class="caption mk-credit">Prix : offre la moins chère en vente sur Cardmarket, toutes langues, tous états. Vérifie la langue et l’état de l’offre sur Cardmarket.</p>`
     : html`<div class="empty"><span class="ic">${icon('bell')}</span><b>Aucune envie pour l’instant</b><p>Ouvre une carte (scan, recherche ou série) et crée une alerte prix depuis sa fiche.</p><a class="btn" href="#/series" data-push>Parcourir les séries</a></div>`;
   setHTML(box, html`<div class="mk-nbox" data-content>${notifHTML()}</div>${body}`);
   fetchEn();
@@ -199,8 +202,10 @@ const api = {
   info: () => ({
     title: 'Envies',
     body: ['Les cartes que tu veux acheter, avec le prix que tu es prêt à payer. Crée une alerte depuis la fiche d’une carte.',
-      'Cardex compare l’offre la moins chère en vente sur Cardmarket (toutes langues et états) à ta fourchette, à chaque ouverture de l’appli et en arrière-plan quand c’est possible.',
-      'Une envie dans ta fourchette s’affiche en vert, et l’onglet Acheter porte un point.'],
+      'Cardex compare l’offre la moins chère en vente sur Cardmarket (« dès X € », toutes langues, tous états) à ta fourchette, à chaque ouverture de l’appli et en arrière-plan quand c’est possible.',
+      'Cette offre peut être une carte dans une autre langue ou en moins bon état : vérifie-les sur Cardmarket. La fiche de la carte donne aussi un lien vers les offres en français, Near Mint ou mieux (« Acheter cette carte »).',
+      'Une envie dans ta fourchette s’affiche en vert, et l’onglet Acheter porte un point.',
+      'Liens directs, sans affiliation : Cardex ne vend rien et ne touche aucune commission.'],
   }),
   anyInRange: () => inRange,
   dot: () => inRange,            // point de la sous-section Envies (contrat des conteneurs)

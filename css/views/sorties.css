@@ -1,2 +1,108 @@
 /* Acheter › Sorties et fiche d'une sortie (#/sortie/:id) : styles du calendrier (CAL, phase B).
-   Chargée après css/views/marche.css (et css/views/acheter.css dans l'onglet Acheter) : js/main.js CSS_OF. */
+   Chargée après css/views/marche.css (et css/views/acheter.css dans l'onglet Acheter) : js/main.js CSS_OF.
+   Tout est préfixé cal- ; composants partagés (lignes, puces, feuilles, boutons) : css/base.css. */
+
+/* ---------- vignette d'une entrée : logo de la série, photo du produit ou pictogramme du type ---------- */
+.cal-lead {
+  position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 44px; overflow: hidden;
+  border-radius: var(--r-2); background: var(--surface-2); color: var(--text-2);
+}
+.cal-lead > svg { width: 24px; height: 24px; }
+.cal-lead > .p-picto { width: 26px; height: 26px; color: var(--text-2); }
+.cal-lead-set { background: none; overflow: visible; }
+.cal-lead-set > .setlogo { width: 56px; height: 32px; }
+.cal-lead-img { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.cal-lead-img > img { width: 90%; height: 90%; object-fit: contain; }
+.row:has(> .cal-lead) { --inset: 80px; }
+
+/* ---------- pastilles : statut et fiabilité ---------- */
+.cal-st, .cal-conf {
+  flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: var(--r-pill);
+  font: 600 var(--fs-micro)/var(--lh-micro) var(--font); font-stretch: var(--cond); font-style: normal; white-space: nowrap;
+  background: var(--fill); color: var(--text-2);
+}
+.cal-st.pre { background: var(--accent-weak); color: var(--accent); }
+.cal-st.out { color: var(--text); }
+.cal-conf { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.cal-conf.c-rumeur { background: var(--warn-weak); box-shadow: none; color: var(--warn); }
+.cal-flag { flex: none; display: inline-flex; color: var(--accent); }
+.cal-flag svg { width: 12px; height: 12px; }
+
+/* ---------- Acheter › Sorties ---------- */
+.cal-next {
+  display: flex; align-items: center; gap: 8px; min-height: 64px; margin: 12px var(--gutter) 0; padding: 10px 4px 10px 16px;
+  border-radius: var(--r-3); background: var(--surface); color: inherit; text-decoration: none;
+}
+.cal-next:hover { text-decoration: none; }
+.cal-next:active { background: var(--fill); }
+@media (hover: hover) { .cal-next:hover { background: color-mix(in srgb, var(--fill) 45%, var(--surface)); } }
+.cal-next .body { flex: 1; min-width: 0; }
+.cal-next-k { display: block; font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); }
+.cal-next-t {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: var(--fs-body); line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.cal-next-t b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 650; }
+.cal-next-t i { font-style: normal; color: var(--text-2); flex: none; }
+.cal-next-t span { flex: none; }
+/* « dans 2 mois · avant-premières le 23 janv. 2027 » : passe à la ligne à 320 px plutôt que de couper la date */
+.cal-next-s { display: block; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); overflow-wrap: anywhere; }
+.cal-next .chev { flex: none; width: 20px; height: 20px; color: var(--text-3); margin-right: 6px; }
+.cal-chips { padding-top: 12px; }
+.cal-past svg { color: var(--text-2); }
+.cal-past[aria-pressed="true"] svg { color: inherit; }
+.cal-list > .sect:first-child { padding-top: 12px; }
+.cal-sk-sect { display: block; width: 96px; height: 12px; border-radius: 6px; }
+.cal-row { contain-intrinsic-block-size: auto 76px; }
+/* trois lignes au plus : à 320 px, la fin du nom (« (Mentali-ex) », « Méga-Rayquaza-ex ») est ce qui distingue */
+.cal-row .t, .cal-prow .t {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere;
+}
+.cal-when { gap: 6px; flex-wrap: wrap; row-gap: 2px; }
+.cal-when .cal-d { flex: none; overflow: visible; }
+.cal-meta { font-size: var(--fs-cap); line-height: var(--lh-cap); }
+/* autres précisions de la ligne : deux lignes au plus */
+.row .s.cal-meta > span {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* « dès X € (vendeurs Cardmarket) · toutes langues » : sa propre ligne, jamais coupée quelle que soit la largeur
+   (la mention « toutes langues » reste lisible, §1.8) */
+.row .s.cal-low > span { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+@media (min-width: 900px) {
+  /* deux colonnes de lignes sur ordinateur (comme les listes du scellé), filets dans chaque colonne */
+  .cal-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cal-group > .row:nth-child(2)::before { display: none; }
+  .cal-group > .row:nth-child(even) { box-shadow: inset 1px 0 0 var(--line); }
+}
+
+/* ---------- fiche d'une sortie ---------- */
+.cal-page { max-width: 720px; margin: 0 auto; padding-bottom: 8px; }
+.cal-hero { display: flex; align-items: center; gap: 16px; padding: 16px var(--gutter) 12px; }
+.cal-hero > .cal-lead { width: 96px; height: 72px; border-radius: var(--r-3); }
+.cal-hero > .cal-lead > svg { width: 36px; height: 36px; }
+.cal-hero > .cal-lead > .p-picto { width: 40px; height: 40px; stroke-width: 1.5; }
+.cal-hero > .cal-lead-set > .setlogo { width: 96px; height: 56px; }
+.cal-hero > .cal-lead.sk { background: var(--fill); }
+.cal-htext { flex: 1; min-width: 0; }
+.cal-htext > .sk + .sk { margin-top: 8px; }
+.cal-kicker { font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); overflow-wrap: anywhere; }
+.cal-title { margin-top: 2px; font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 650; overflow-wrap: anywhere; }
+.cal-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cal-dates .row.dl { align-items: flex-start; padding-top: 14px; padding-bottom: 14px; }
+.cal-dates .row.dl .v { overflow-wrap: anywhere; }
+.cal-dates a.row.dl { align-items: center; }
+.cal-acts { padding-top: 16px; }
+.cal-acts .btn[aria-pressed="true"] { color: var(--accent); }
+.cal-acts .btn[aria-pressed="true"] svg { color: var(--accent); }
+.cal-noday { padding-top: 0; }
+.cal-notep { padding: 4px var(--gutter) 0; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }
+.cal-prow { contain-intrinsic-block-size: auto 76px; }
+.row .s.cal-wrap > span { white-space: normal; overflow: visible; }
+.row .t.cal-wrapt { white-space: normal; overflow: visible; }   /* « Prix public indicatif de Règne Delta : 55,99 € » entier */
+.cal-credit { padding-bottom: 8px; }
+
+/* ---------- feuille « S'abonner » ---------- */
+.cal-sub .row .lead { color: var(--accent); }
+.row .s > .cal-url { white-space: normal; overflow-wrap: anywhere; }
+.cal-subnote { padding-top: 12px; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }

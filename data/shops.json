@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "updated": "2026-11-28",
+  "groups": [
+    {"id": "tcg", "label": "Boutiques spécialisées"},
+    {"id": "gsa", "label": "Grandes enseignes"},
+    {"id": "off", "label": "Officiel"}
+  ],
+  "shops": [
+    {"id": "ludum", "name": "Ludum", "group": "tcg", "for": ["sealed"], "search": "https://www.ludum.fr/rechercher?search_query={q}", "checked": "2026-11-28", "readable": true},
+    {"id": "philibert", "name": "Philibert", "group": "tcg", "for": ["sealed"], "search": "https://www.philibertnet.com/fr/recherche?s={q}", "checked": "2026-11-28", "readable": false},
+    {"id": "ultrajeux", "name": "UltraJeux", "group": "tcg", "for": ["sealed"], "search": "https://www.ultrajeux.com/search3.php?text={q}", "checked": "2026-11-28", "readable": false},
+    {"id": "lorenzone", "name": "LorenZone", "group": "tcg", "for": ["sealed"], "search": "https://lorenzone.fr/search?q={q}", "checked": null, "readable": true},
+    {"id": "leclerc", "name": "E.Leclerc", "group": "gsa", "for": ["sealed"], "search": "https://www.e.leclerc/recherche?q={q}", "checked": null, "readable": true},
+    {"id": "auchan", "name": "Auchan", "group": "gsa", "for": ["sealed"], "search": "https://www.auchan.fr/recherche?text={q}", "checked": null, "readable": true},
+    {"id": "carrefour", "name": "Carrefour", "group": "gsa", "for": ["sealed"], "search": "https://www.carrefour.fr/s?q={q}", "checked": null, "readable": false},
+    {"id": "fnac", "name": "Fnac", "group": "gsa", "for": ["sealed"], "search": "https://www.fnac.com/SearchResult/ResultList.aspx?Search={q}", "checked": null, "readable": false},
+    {"id": "cultura", "name": "Cultura", "group": "gsa", "for": ["sealed"], "search": "https://www.cultura.com/search/results?search_query={q}", "checked": null, "readable": false},
+    {"id": "micromania", "name": "Micromania", "group": "gsa", "for": ["sealed"], "search": "https://www.micromania.fr/search?q={q}", "checked": null, "readable": false},
+    {"id": "smyths", "name": "Smyths Toys", "group": "gsa", "for": ["sealed"], "search": "https://www.smythstoys.com/fr/fr-fr/search/?text={q}", "checked": null, "readable": false},
+    {"id": "cdiscount", "name": "Cdiscount", "group": "gsa", "for": ["sealed"], "search": "https://www.cdiscount.com/search/10/{q}.html", "checked": null, "readable": false},
+    {"id": "amazon", "name": "Amazon", "group": "gsa", "for": ["sealed"], "search": "https://www.amazon.fr/s?k={q}", "checked": null, "readable": false}
+  ],
+  "singles": [
+    {"id": "cardmarket", "name": "Cardmarket", "search": "https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString={q}", "checked": null, "readable": false},
+    {"id": "ebay", "name": "eBay", "search": "https://www.ebay.fr/sch/i.html?_nkw={q}", "checked": null, "readable": false},
+    {"id": "vinted", "name": "Vinted", "search": "https://www.vinted.fr/catalog?search_text={q}", "checked": null, "readable": false},
+    {"id": "leboncoin", "name": "Leboncoin", "search": "https://www.leboncoin.fr/recherche?text={q}", "checked": null, "readable": false}
+  ]
+}

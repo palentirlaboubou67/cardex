@@ -188,7 +188,7 @@ export function sortOptions(current) {
   const o = [['new', 'Nouveautés']];
   for (const k of ['c365', 'c90', 'c30', 'c7']) if (av.has(k) || current === k) o.push([k, `Hausse sur ${PER_LONG[k]}`]);
   for (const k of ['c365', 'c90', 'c30', 'c7']) { const b = `b${k.slice(1)}`; if (av.has(k) || current === b) o.push([b, `Baisse sur ${PER_LONG[k]}`]); }
-  o.push(['mult', 'Plus-value depuis le premier prix'], ['asc', 'Prix croissant'], ['desc', 'Prix décroissant']);
+  o.push(['mult', 'Évolution depuis le premier prix'], ['asc', 'Prix croissant'], ['desc', 'Prix décroissant']);
   return o;
 }
 // la variation à montrer pour un tri donné (tri sur 30 jours : la variation sur 30 jours)
@@ -266,30 +266,30 @@ export function ideas({ lang = 'int', watch = [] } = {}) {
     reg = P.filter(p => sane(p, L) && p[L] > REG[L] && shorter.every((k, i) => p[k] == null || (i === 0 ? p[k] >= 0 : p[k] > -5)))
       .sort((a, b) => b[L] - a[L]);
     out.push({ id: 'reguliere', title: `Hausse régulière sur ${PER_LONG[L]}`, per: L,
-      sub: `Plus de ${pctTxt(REG[L])} sur ${PER_LONG[L]}, sans baisse marquée depuis : la demande tient dans la durée.`, list: reg, tri: L });
+      sub: `Plus de ${pctTxt(REG[L])} sur ${PER_LONG[L]}, sans baisse marquée depuis.`, list: reg, tri: L });
   }
   if (M) {
     const seen = new Set(reg.slice(0, 12).map(p => p.id));
     const dyn = P.filter(p => sane(p, M) && p[M] > DYN[M] && !seen.has(p.id)).sort((a, b) => b[M] - a[M]);
     out.push({ id: 'dynamique', title: `Forte dynamique sur ${PER_LONG[M]}`, per: M,
-      sub: 'Les plus fortes hausses récentes. Une hausse rapide peut aussi retomber : à surveiller avant d’acheter.', list: dyn, tri: M });
+      sub: 'Les plus fortes hausses récentes. Une hausse rapide peut aussi retomber.', list: dyn, tri: M });
   }
   const fresh = P.filter(p => ['etb', 'box', 'bundle', 'coffret', 'tin'].includes(p.k) && months(p) != null && months(p) >= 0 && months(p) < 10
     && p.first && p.eur <= p.first * 1.1).sort(SORTS.new);
   out.push({ id: 'sortie', title: 'Encore proches de leur prix de sortie',
-    sub: 'Sortis il y a moins de 10 mois et pas plus de 10 % au-dessus de leur premier prix. Les produits prennent souvent de la valeur quand ils ne sont plus réimprimés.',
+    sub: 'Sortis il y a moins de 10 mois, au plus 10 % au-dessus de leur premier prix connu.',
     list: fresh, tri: 'new' });
   if (DB.since0) {
     const cut = new Date(t(DB.since0) + 45 * DAY_MS).toISOString().slice(0, 10);
     const gains = P.filter(p => p.since && p.since <= cut && p.first && p.eur > p.first && p.low != null).sort(SORTS.mult);
     const when = monthYear(DB.since0);
-    out.push({ id: 'plusvalues', title: `Les plus belles plus-values depuis ${when}`,
+    out.push({ id: 'plusvalues', title: `Les plus fortes évolutions depuis ${when}`,
       sub: `Le prix actuel comparé au premier prix connu (${when} pour les produits plus anciens).`, list: gains, tri: 'mult' });
   }
   if (M) {
     const down = P.filter(p => sane(p, M) && p[M] < -DOWN[M]).sort((a, b) => a[M] - b[M]);
     out.push({ id: 'baisse', title: `En baisse sur ${PER_LONG[M]}`, per: M,
-      sub: `Plus de ${pctTxt(DOWN[M])} de baisse : une occasion pour certains, un signal d’alerte pour d’autres.`, list: down, tri: `b${M.slice(1)}` });
+      sub: `Plus de ${pctTxt(DOWN[M])} de baisse.`, list: down, tri: `b${M.slice(1)}` });
   }
   return out.filter(s => s.list.length);
 }

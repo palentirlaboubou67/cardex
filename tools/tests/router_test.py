@@ -909,14 +909,14 @@ def v3(b, base, sample, errs):
     rec("107e point du sous-onglet Outils", p.evaluate("() => !!document.querySelector('#v-invest .ptabs a[href=\"#/investir/outils\"] .dot')"))
     c.close()
 
-    # 108 feuilles ⓘ des écrans provisoires et des conteneurs ; avertissement d'Investir
+    # 108 feuilles ⓘ des nouveaux écrans et des conteneurs ; avertissement d'Investir ; plus aucun écran provisoire
     c = ctx(); p = page(c)
     DISC = ("Les cotes et évolutions affichées sont indicatives : elles viennent de ventes passées sur Cardmarket et ne préjugent pas des prix futurs. "
-            "Les cartes et produits scellés ne sont pas des produits financiers : leur valeur peut baisser fortement et leur revente n'est jamais garantie. "
-            "Cardex ne donne aucun conseil en investissement ni recommandation d'achat ou de vente ; les règles fiscales présentées sont générales, "
-            "vérifie sur impots.gouv.fr ou auprès d'un professionnel.")
+            "Les cartes et produits scellés ne sont pas des produits financiers : leur valeur peut baisser fortement et leur revente n’est jamais garantie. "
+            "Cardex ne donne aucun conseil en investissement ni recommandation d’achat ou de vente ; les règles fiscales présentées sont générales, "
+            "vérifie sur impots.gouv.fr ou auprès d’un professionnel.")
     for h, sel, title, disc in (("#/acheter/sorties", ".appbar .acts [data-act]:last-child", "Sorties", False),
-                                ("#/investir/portefeuille", ".appbar .acts [data-act]:last-child", "Mon scellé", True),
+                                ("#/investir/portefeuille", ".appbar .acts [data-act]:last-child", "Portefeuille", True),
                                 ("#/investir/indices", ".appbar .acts [data-act]:last-child", "Indices", True),
                                 ("#/investir/outils", ".appbar .acts [data-act]:last-child", "Outils", True),
                                 ("#/sortie/me07", ".appbar .acts [data-act]:last-child", "Sortie", False),
@@ -926,14 +926,15 @@ def v3(b, base, sample, errs):
         p.click(sel); p.wait_for_selector("dialog.sheet[open]"); settle(p, 100)
         s = p.evaluate("() => ({ t: document.querySelector('dialog.sheet[open] h2, dialog.sheet[open] .sheet-title')?.textContent, body: document.querySelector('dialog.sheet[open]').innerText })")
         p.keyboard.press("Escape"); p.wait_for_function("() => !document.getElementById('sheet').open"); settle(p, 50)
-        ok = (s["t"] or "").strip() == title and (DISC in s["body"]) == disc and (h in ("#/investir/portefeuille",) or empty == "Bientôt disponible")
-        rec(f"108 {h} : feuille ⓘ « {title} »{' + avertissement' if disc else ''}{'' if h == '#/investir/portefeuille' else ', « Bientôt disponible »'}", ok, [s["t"], empty, DISC in s["body"]])
+        ok = (s["t"] or "").strip() == title and (DISC in s["body"]) == disc and empty != "Bientôt disponible"
+        rec(f"108 {h} : feuille ⓘ « {title} »{' + avertissement' if disc else ''}, plus d'écran provisoire", ok, [s["t"], empty, DISC in s["body"]])
     js_click(p, 'main .view:not([hidden]) .tl-disc')
     rec("108b avertissement en bas de l'outil (texte exact)", p.evaluate("() => document.querySelector('#v-tool .tl-disc').textContent") == DISC)
-    p.evaluate("h => window.__cardex.open(h)", "#/investir/indices"); settle(p, 200)
-    js_click(p, '#v-invest .mk-sec[data-sec="indices"] a.btn')
-    ck("108c Indices (provisoire) : « Voir les pistes » -> Acheter › Scellé, Pistes", p, hash="#/acheter/scelle?vue=pistes", tab="buy", back=False)
-    rec("108d pistes affichées", p.evaluate("() => !document.querySelector('#v-buy .mk-pistes').hidden"))
+    # les pistes ont quitté Acheter › Scellé pour Investir › Indices (INV) : l'ancien lien y mène
+    p.evaluate("h => window.__cardex.open(h)", "#/marche/scelle?vue=pistes"); settle(p, 400)
+    ck("108c ancien lien des pistes -> Investir › Indices", p, hash="#/investir/indices", tab="invest", back=False)
+    p.wait_for_selector('#v-invest .iv-pistes .mk-idea', state='attached', timeout=15000)
+    rec("108d pistes affichées dans Indices", p.evaluate("() => !!document.querySelector('#v-invest .mk-sec[data-sec=\"indices\"] .iv-pistes .mk-idea')"))
     c.close()
     # 108e outil inconnu (« constructor » compris : pas une clé d'objet) : « Outil introuvable » et un chemin vers la liste
     c = ctx(); p = page(c, "#/outil/constructor")

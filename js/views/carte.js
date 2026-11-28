@@ -1,7 +1,9 @@
 // Fiche carte (#/carte/:cardId, FINAL-design W-H) : image (basse puis haute qualité, inclinaison, calque de la finition),
 // nom, série et numéro, quantités par finition (compteurs, toast « Annuler »), cote Cardmarket de la finition choisie,
-// alerte prix (envies), détails et attaques (fiche TCGdex en direct). Reste dans l'onglet d'où on l'ouvre ;
-// ?finition= garde la finition en aperçu. Deux colonnes à partir de 900 px (image collante à gauche).
+// alerte prix (envies), « Acheter cette carte » (feuille de liens : Cardmarket filtré, eBay, Vinted, Leboncoin ; aucun
+// site lu), détails et attaques (fiche TCGdex en direct). Reste dans l'onglet d'où on l'ouvre ; ?finition= garde la
+// finition en aperçu. Deux colonnes à partir de 900 px (image collante à gauche). « Dès X € » (offre la moins chère de
+// Cardmarket) est toujours dit « toutes langues, tous états » (SPEC-ETAPE1 §1.8).
 import { setBar, revealTitle, updateAction } from '../core/appbar.js';
 import { html, raw, setHTML, delegate } from '../core/dom.js';
 import { icon } from '../core/icons.js';
@@ -22,6 +24,7 @@ import * as col from '../state/collection.js';
 import { bindTilt, sheen } from './carte/holo.js';
 import { linksHTML, factsHTML, movesHTML, rarityOf } from './carte/details.js';
 import * as alerts from './carte/alert.js';
+import * as wtb from '../components/wheretobuy.js';
 
 const ID_RE = /^[\w.%!-]+-[\w.%!]+$/;          // même règle que la collection (exu-%3F, exu-!)
 const EN = new Map();                           // id -> nom anglais (lien Cardmarket)
@@ -157,7 +160,7 @@ function ownHTML(s) {
 function priceHTML(s) {
   const f = s.fin, p = priceOf(f, s);
   const head = html`<div class="sect"><span class="grow">Cote Cardmarket · ${LABEL[f] || f}</span><button type="button" class="ibtn" data-info aria-label="À propos des cotes">${icon('info')}</button></div>`;
-  const cm = html`<a class="row cp-cm" href="${cmUrl(s)}" target="_blank" rel="noopener"><span class="body"><span class="t">Voir sur Cardmarket</span></span>${icon('external', { cls: 'chev' })}</a>`;
+  const cm = html`<button type="button" class="row cp-cm cp-buy" data-buy><span class="lead">${icon('bag')}</span><span class="body"><span class="t">Acheter cette carte</span><span class="s"><span>Cardmarket en français, eBay, Vinted, Leboncoin</span></span></span>${icon('chevron-right', { cls: 'chev' })}</button>`;
   if (p === undefined) {
     return html`${head}<div class="group cp-price" aria-busy="true"><div class="cp-p1"><span class="sk cp-bsk"></span></div><div class="kv">${raw('<div><span class="sk cp-ksk"></span></div>'.repeat(4))}</div></div>`;
   }
@@ -166,12 +169,14 @@ function priceHTML(s) {
   }
   const pct = p.eur != null && p.avg30 ? ((p.eur - p.avg30) / p.avg30) * 100 : null;
   const cell = (k, v) => html`<div><small>${k}</small><b>${eur(v)}</b></div>`;
+  // offre la moins chère : une ligne à part, avec ses réserves (une carte étrangère ou abîmée peut être moins chère)
+  const low = p.low != null && !p.allEditions ? html`<p class="cp-low">En vente dès <b>${eur(p.low)}</b> · toutes langues, tous états</p>` : '';
   const note = p.allEditions ? html`<p class="cp-note">Prix toutes éditions : Cardmarket ne vend pas cette version à part.</p>` : '';
   const d = prices.date();
   const foot = p.live ? 'Cote Cardmarket en direct (TCGdex), toutes langues.'
     : d ? `Tendance Cardmarket du ${dateFr(d)}, toutes langues.` : 'Tendance Cardmarket, toutes langues.';
   return html`${head}<div class="group cp-price"><div class="cp-p1"><span class="price big${p.eur == null ? ' na' : ''}">${eur(p.eur)}</span>${
-    pct != null ? deltaHTML(pct, { per: '30 j' }) : ''}</div>${note}<div class="kv">${cell('Moy. 7 j', p.avg7)}${cell('Moy. 30 j', p.avg30)}${cell('Hier', p.avg1)}${cell('Prix bas', p.low)}</div>${cm}</div><p class="caption">${foot}</p>`;
+    pct != null ? deltaHTML(pct, { per: '30 j' }) : ''}</div>${note}${low}<div class="kv cp-kv3">${cell('Moy. 7 j', p.avg7)}${cell('Moy. 30 j', p.avg30)}${cell('Hier', p.avg1)}</div>${cm}</div><p class="caption">${foot}</p>`;
 }
 
 // ----- alerte prix -----
@@ -304,7 +309,7 @@ async function loadFull(s) {
 
 // nom anglais de la carte (recherche Cardmarket, SPEC §8) : une petite requête GraphQL, au repos
 function fetchEnName(s) {
-  if (EN.has(s.id)) { s.en = EN.get(s.id); el.querySelector('.cp-cm')?.setAttribute('href', cmUrl(s)); return; }
+  if (EN.has(s.id)) { s.en = EN.get(s.id); return; }
   if (navigator.onLine === false) return;
   whenIdle(async () => {
     if (S !== s) return;
@@ -314,8 +319,7 @@ function fetchEnName(s) {
       if (typeof n !== 'string' || !n || n.length > 120) return;
       EN.set(s.id, n);
       if (S !== s) return;
-      s.en = n;
-      el.querySelector('.cp-cm')?.setAttribute('href', cmUrl(s));
+      s.en = n;                                    // lu à l'ouverture de « Acheter cette carte »
     } catch { /* recherche avec le nom français */ }
   });
 }
@@ -425,10 +429,24 @@ function otherFinish() {
 
 function priceInfo() {
   infoSheet('Cotes Cardmarket', [
-    'La cote est la tendance Cardmarket de la finition choisie, toutes langues confondues. Moy. 7 j et Moy. 30 j : prix moyens des ventes ; Hier : moyenne des ventes de la veille ; Prix bas : l’offre la moins chère du moment.',
+    'La cote est la tendance Cardmarket de la finition choisie, toutes langues confondues. Moy. 7 j et Moy. 30 j : prix moyens des ventes ; Hier : moyenne des ventes de la veille.',
+    '« En vente dès X € » : l’offre la moins chère du moment sur Cardmarket, toutes langues et tous états confondus. Une carte dans une autre langue ou abîmée peut être bien moins chère. Pour les offres en français, Near Mint ou mieux, ouvre « Acheter cette carte ».',
     'Une finition sans cote affiche « — » : ce n’est jamais le prix d’une autre finition. « Prix toutes éditions » : Cardmarket ne vend pas cette version à part, la cote est celle de la carte de base.',
     prices.creditText(),
   ]);
+}
+
+// « Acheter cette carte » : liens de recherche (Cardmarket filtré : français, Near Mint ou mieux, puis sans filtre ;
+// eBay, Vinted, Leboncoin avec « <nom> <numéro> »). La liste des sites (data/shops.json) est petite : chargée à
+// l'ouverture si elle ne l'est pas encore, attendue au plus 800 ms (réseau faible : la feuille s'ouvre quand même) ;
+// hors ligne, les liens Cardmarket restent.
+async function buySheet() {
+  const s = S;
+  if (!s?.card) return;
+  if (!wtb.loaded()) await Promise.race([wtb.load().catch(() => null), new Promise(res => setTimeout(res, 800))]);
+  if (S !== s || el.hidden) return;
+  const query = [s.card.name, cardNo(s.card.localId, totalOf(s))].filter(Boolean).join(' ');
+  openSheet({ title: 'Acheter cette carte', body: html`<p class="cp-buyfor">${s.card.name} · ${[setNameOf(s), cardNo(s.card.localId, totalOf(s))].filter(Boolean).join(' · ')}</p>${wtb.buyLinksHTML({ kind: 'card', query, cardmarket: cmUrl(s) })}` });
 }
 
 function zoom() {
@@ -491,6 +509,7 @@ const view = {
     delegate(el, 'click', '[data-step]', (e, b) => step(b));
     delegate(el, 'click', 'button.cp-pv', (e, b) => preview(S, b.closest('[data-f]')?.dataset.f));
     delegate(el, 'click', '[data-info]', () => priceInfo());
+    delegate(el, 'click', '[data-buy]', () => buySheet());
     delegate(el, 'click', '[data-retry]', () => { if (S?.card) loadFull(S); });
     delegate(el, 'click', '[data-reload]', () => reload());
     delegate(el, 'click', '[data-new]', () => openAlert());
@@ -578,6 +597,7 @@ const view = {
     if (s.fullState !== 'ok') loadFull(s); else fetchEnName(s);
     loadContext(s);
     loadWishes(s);
+    whenIdle(() => { wtb.load().catch(() => {}); });
   },
 
   // retour sur la fiche gardée en cache : on rebranche l'image et le titre, on reprend ce qui avait été interrompu

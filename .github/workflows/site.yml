@@ -5,6 +5,8 @@
 #   Cardmarket est donc lu deux fois par jour au plus (SPEC §1.7), chaque fichier une seule fois par passage ;
 # - à chaque envoi sur main, et à la main sans case cochée : les cotes sont refaites depuis le cache, jamais
 #   téléchargées ; sans copie en cache, le site n'est pas republié (le prochain passage planifié publiera ce code) ;
+# - après les cotes : calendrier des sorties (tools/build_calendar.py : fil RSS des communiqués officiels lors des
+#   passages planifiés, sinon hors ligne ; catalogue et guide Cardmarket lus dans le cache des cotes, jamais téléchargés) ;
 # puis tools/release.py (sw.js tamponné, data/manifest.json) et mise en ligne. Les fichiers de cotes
 # (data/market/prices/, data/market/sealed.json) ne sont jamais versionnés : ils n'existent que dans le site publié.
 # Les données versionnées qui changent (historique, tables, catalogue, scanner) sont commitées par le robot ; un commit
@@ -104,13 +106,30 @@ jobs:
           fi
           echo "deploy=true" >> "$GITHUB_OUTPUT"
 
+      - name: Calendrier des sorties
+        if: steps.market.outputs.deploy == 'true'
+        run: |
+          # planifié ou « Télécharger » coché : fil RSS des communiqués officiels (une requête) ; sinon hors ligne
+          # 0 = écrit ou rien à changer ; 2 = source cassée, fichiers précédents gardés (le site part quand même)
+          set +e
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.download }}" = "true" ]; then
+            python tools/build_calendar.py
+          else
+            python tools/build_calendar.py --offline
+          fi
+          code=$?
+          set -e
+          if [ "$code" = "2" ]; then echo "::warning::calendrier : source indisponible, fichiers précédents gardés"; fi
+          if [ "$code" != "0" ] && [ "$code" != "2" ]; then exit "$code"; fi
+
       - name: Données versionnées
         if: steps.market.outputs.deploy == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- data/market/hist data/market/meta.json data/market/cm-map.json data/market/sealed-img.json \
-            data/sets.json data/sets data/cards-index.json data/cardimg.json img/sets img/sym data/scan
+          git add -A -- data/market/hist data/market/histx data/market/index.json data/market/meta.json \
+            data/market/cm-map.json data/market/sealed-img.json data/sets.json data/sets data/cards-index.json \
+            data/cardimg.json img/sets img/sym data/scan data/calendar.json data/calendar calendar.ics
           if ! git diff --cached --quiet; then
             git commit -m "Données : mise à jour automatique"
             git pull --rebase
@@ -123,6 +142,7 @@ jobs:
           python tools/release.py
           mkdir _site
           cp -r index.html manifest.webmanifest icon.svg icon-180.png icon-512.png sw.js css js fonts img data vendor _site/
+          cp calendar.ics _site/
       - uses: actions/upload-pages-artifact@v3
         if: steps.market.outputs.deploy == 'true'
         with:

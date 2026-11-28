@@ -10,7 +10,7 @@
   const API = 'https://api.tcgdex.net/v2/fr/cards/';
   const DB = 'cardex', STORE = 'wishes';
   const FINISHES = ['normal', 'reverse', 'holo', 'cosmos', 'pokeball', 'masterball', 'firstEdition', 'stamp'];
-  const URL_ENVIES = './#/marche/envies';
+  const URL_ENVIES = './#/acheter/envies';
 
   const setIdOf = id => { const s = String(id); const i = s.lastIndexOf('-'); return i > 0 ? s.slice(0, i) : s; };
   const keyOf = (id, variant) => `${id}|${variant}`;
@@ -317,7 +317,7 @@
     for (const w of hits) {
       try {
         await reg.showNotification(`${w.name} est dans ta fourchette`, {
-          body: `Dès ${eur(w.low)} sur Cardmarket${w.setName ? ` (${w.setName})` : ''}. Ta fourchette : ${eur(w.min)} – ${eur(w.max)}`,
+          body: `Dès ${eur(w.low)} sur Cardmarket, toutes langues, tous états${w.setName ? ` (${w.setName})` : ''}. Ta fourchette : ${eur(w.min)} – ${eur(w.max)}`,
           icon: 'icon.svg',
           tag: w.key,
           data: { url: URL_ENVIES },

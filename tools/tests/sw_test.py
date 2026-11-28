@@ -427,8 +427,8 @@ async def main():
             check(w['inRange'] and abs(w['low'] - 0.15) < 1e-9, 'envie dans sa fourchette (prix du fichier de cotes)', w)
             check(len(n) == 1, 'une notification', n, perm, w)
             eq(n[0]['title'], 'Pikachu est dans ta fourchette', 'titre')
-            check('Dès 0,15' in n[0]['body'] and 'Cardmarket' in n[0]['body'] and '!' not in n[0]['title'], 'texte', n[0])
-            eq((n[0]['tag'], n[0]['url']), ('sv03.5-025|normal', './#/marche/envies'), 'tag et lien vers les envies')
+            check('Dès 0,15' in n[0]['body'] and 'Cardmarket' in n[0]['body'] and 'toutes langues, tous états' in n[0]['body'] and '!' not in n[0]['title'], 'texte', n[0])
+            eq((n[0]['tag'], n[0]['url']), ('sv03.5-025|normal', './#/acheter/envies'), 'tag et lien vers les envies')
             check(w['inRange'] and w['checkedAt'] > 0 and abs(w['low'] - 0.15) < 1e-9, 'envie mise à jour par le service worker', w)
             st = await pg.evaluate('window.WishDB.alertStatus()')
             return f"« {n[0]['title']} » — {n[0]['body']} ; alertStatus {st}"
@@ -557,8 +557,8 @@ async def main():
                 await q.goto(srv.url + '#/series')
                 await q.wait_for_function(CONTROLLED, timeout=30000)
                 await q.wait_for_function("document.documentElement.classList.contains('ready') && !!window.__cardex", timeout=20000)
-                await q.evaluate("(url) => navigator.serviceWorker.controller.postMessage({ type: '__open', url })", './#/marche/envies')
-                await q.wait_for_url('**/#/marche/envies', timeout=10000)
+                await q.evaluate("(url) => navigator.serviceWorker.controller.postMessage({ type: '__open', url })", './#/acheter/envies')
+                await q.wait_for_url('**/#/acheter/envies', timeout=10000)
                 await q.wait_for_function("document.documentElement.classList.contains('ready') && !!window.__cardex", timeout=20000)
                 await q.wait_for_timeout(500)
                 title = await q.title()
@@ -608,7 +608,8 @@ def release_tests(R):
         try:
             files = {'index.html': '<!doctype html>\n<title>x</title>\n', 'manifest.webmanifest': '{}\n', 'icon.svg': '<svg/>\n',
                      'js/a.js': 'export const a = 1;\nexport const b = 2;\n', 'css/b.css': 'a{color:red}\n', 'fonts/c.woff2': '\x00\x01',
-                     'data/x.json': '{"a":1}', 'data/sub/y.bin': '\x00\x02\x03', 'data/z.txt': 'non', 'js/__pycache__/q.pyc': 'x'}
+                     'data/x.json': '{"a":1}', 'data/sub/y.bin': '\x00\x02\x03', 'data/z.txt': 'non', 'js/__pycache__/q.pyc': 'x',
+                     'data/market/histx/0.json': '{}', 'data/calendar/auto.json': '{}', 'data/calendar.json': '{}'}
             for k, v in files.items():
                 os.makedirs(os.path.dirname(os.path.join(d, k)) or d, exist_ok=True)
                 with open(os.path.join(d, k), 'w', encoding='utf8', newline='\n') as fh:
@@ -627,7 +628,7 @@ def release_tests(R):
             eq(shell, ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'css/b.css', 'js/a.js', 'fonts/c.woff2'], 'SHELL')
             check(re.fullmatch(r'[0-9a-f]{10}', v1), 'VERSION = hash', v1)
             m = manifest(d)
-            eq(sorted(m['files']), ['data/sub/y.bin', 'data/x.json'], 'manifest : .json et .bin sous data/')
+            eq(sorted(m['files']), ['data/calendar.json', 'data/sub/y.bin', 'data/x.json'], 'manifest : .json et .bin sous data/, sans histx/ ni calendar/')
             check(all(re.fullmatch(r'[0-9a-f]{8}', h) for h in m['files'].values()), 'hashes de 8 caractères hexadécimaux')
             code, out = release(d, '--check')
             eq(code, 0, '--check : à jour')

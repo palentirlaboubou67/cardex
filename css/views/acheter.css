@@ -1,3 +1,45 @@
 /* Acheter (conteneur, Scellé, Envies) et fiche produit : styles propres (ACH, phase B).
    Chargée après css/views/marche.css, la feuille commune du scellé, des envies et des cotes (classes mk-*,
-   sections .mk-view / .mk-sec) : js/main.js CSS_OF. */
+   sections .mk-view / .mk-sec) : js/main.js CSS_OF. Liens « Où acheter » (js/components/wheretobuy.js) : classes wtb-*. */
+
+/* ---------- Scellé : lignes du catalogue ---------- */
+/* « dès X € · toutes langues » et « À venir · date » : petites lignes sous le nom */
+.mk-prow .ach-low, .mk-prow .ach-soon { font-size: var(--fs-cap); line-height: var(--lh-cap); }
+.mk-prow .ach-low > span { color: var(--text-2); white-space: normal; }
+.mk-prow .ach-soon > span { white-space: normal; }
+.ach-soon > span { color: var(--text); }
+.ach-soon b { font-weight: 600; color: var(--accent); }
+.mk-prow { contain-intrinsic-block-size: auto 88px; }
+
+/* ---------- Envies : prix d'alerte qualifié ---------- */
+.mk-wrow .ach-wlow > span { color: var(--text-2); }
+
+/* ---------- fiche produit ---------- */
+.ach-soonline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; font-size: var(--fs-sec); line-height: var(--lh-sec); }
+.ach-badge {
+  flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px;
+  background: var(--accent-weak); color: var(--accent); font: 600 var(--fs-cap)/22px var(--font); font-stretch: var(--cond);
+}
+.ach-pb { margin-top: 12px; }
+.ach-follow.on .lead { color: var(--accent); }
+.ach-follow .ach-note > span { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+.ach-under { font-weight: 600; color: var(--text); }
+.ach-follow .ach-underl > span { white-space: normal; }
+.ach-fform .ach-fhint { margin-top: -4px; font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); }
+.ach-fform .ach-ferr { font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--down); }
+.ach-fform input[aria-invalid="true"] { outline: 2px solid var(--down); outline-offset: 0; }
+.ach-fform .btn.danger { background: none; }
+
+/* ---------- Où acheter (wheretobuy.js) : Cardmarket, puis les boutiques par groupe ---------- */
+.ach-wtb > .sect { padding-top: 16px; }
+.wtb-a .t { font-weight: 500; }
+.wtb-a .chev { width: 18px; height: 18px; color: var(--text-2); }
+/* boutiques : deux colonnes (noms courts), filets dans chaque colonne, 48 px de haut */
+.wtb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.wtb-grid > .row { min-height: 48px; padding-top: 4px; padding-bottom: 4px; gap: 8px; contain-intrinsic-block-size: auto 48px; }
+.wtb-grid > .row:nth-child(2)::before { display: none; }
+.wtb-grid > .row:nth-child(even) { box-shadow: inset 1px 0 0 var(--line); }
+.wtb-grid > .row:nth-child(even)::before { left: 0; }
+.wtb-note { padding-top: 10px; }
+.wtb-off { display: flex; align-items: center; gap: 6px; }
+.wtb-off svg { flex: none; width: 16px; height: 16px; }

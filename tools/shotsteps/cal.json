@@ -1,0 +1,29 @@
+{
+  "about": "CAL (v3 étape 1, SPEC-ETAPE1 §6) : Acheter › Sorties (Tout, Extensions, Coffrets, Événements, Sorties passées, feuilles ⓘ et « S'abonner ») et les fiches #/sortie/… de data/calendar.json (extension en précommande, produit, avant-premières, vente spéciale Fnac, rumeur McDonald's, extension sortie, coffret au printemps, entrées « vu sur Cardmarket », id inconnu, Suivre).",
+  "steps": [
+    {"name": "cal-sorties", "hash": "#/acheter/sorties", "wait": 900},
+    {"name": "cal-sorties-extensions", "hash": "#/acheter/sorties?type=extensions", "wait": 500},
+    {"name": "cal-sorties-coffrets", "hash": "#/acheter/sorties?type=coffrets", "wait": 900},
+    {"name": "cal-sorties-evenements", "hash": "#/acheter/sorties?type=evenements", "wait": 500},
+    {"name": "cal-sorties-passees", "hash": "#/acheter/sorties?passees=1", "wait": 500},
+    {"name": "cal-sorties-tout", "hash": "#/acheter/sorties?type=", "wait": 500},
+    {"name": "cal-sorties-info", "hash": "#/acheter/sorties", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "cal-sorties-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "cal-sabonner", "hash": "#/acheter/sorties", "actions": [["click", ".appbar .acts [data-act=\"0\"]"], ["waitfor", "dialog.sheet[open] .cal-sub"], ["wait", 400]]},
+    {"name": "cal-sabonner-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "cal-sortie-me07", "hash": "#/sortie/me07", "wait": 900},
+    {"name": "cal-sortie-me07-info", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "cal-sortie-me07-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "cal-sortie-me07-suivie", "hash": "#/sortie/me07", "actions": [["click", "#v-release [data-follow]"], ["wait", 300]]},
+    {"name": "cal-sortie-etb", "hash": "#/sortie/me07-etb", "wait": 700},
+    {"name": "cal-sortie-avant-premieres", "hash": "#/sortie/me07-avant-premieres", "wait": 600},
+    {"name": "cal-sortie-fnac", "hash": "#/sortie/fnac-30e", "wait": 700},
+    {"name": "cal-sortie-mcdo", "hash": "#/sortie/mcdo-30-ans", "wait": 600},
+    {"name": "cal-sortie-me06", "hash": "#/sortie/me06", "wait": 700},
+    {"name": "cal-sortie-me06-etb", "hash": "#/sortie/me06-etb", "wait": 700},
+    {"name": "cal-sortie-printemps", "hash": "#/sortie/mega-rayquaza-tournoi-premium", "wait": 600},
+    {"name": "cal-sortie-cardmarket", "hash": "#/sortie/cm-6231-wonderful-waters", "wait": 600},
+    {"name": "cal-sortie-cardmarket-coffret", "hash": "#/sortie/cm-923874", "wait": 600},
+    {"name": "cal-sortie-inconnue", "hash": "#/sortie/inconnue", "wait": 500}
+  ]
+}

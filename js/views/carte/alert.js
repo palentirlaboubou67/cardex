@@ -1,6 +1,7 @@
-// Fiche carte : alerte prix. L'objet enregistré est une « envie » (le même nom partout : ici, dans Marché › Envies et
+// Fiche carte : alerte prix. L'objet enregistré est une « envie » (le même nom partout : ici, dans Acheter › Envies et
 // dans les toasts). IndexedDB via window.WishDB (js/state/wishes.js). Une envie par carte et par finition
-// (clé « id|finition ») ; prévenu quand l'offre la moins chère entre dans la fourchette.
+// (clé « id|finition ») ; prévenu quand l'offre la moins chère entre dans la fourchette. Cette offre (« dès X € ») couvre
+// toutes les langues et tous les états : toujours dit à côté du prix (SPEC-ETAPE1 §1.8).
 import { html, raw } from '../../core/dom.js';
 import { icon } from '../../core/icons.js';
 import { eur } from '../../core/format.js';
@@ -25,8 +26,8 @@ export const rangeText = w => {
 };
 const range = rangeText;
 function stateOf(w) {
-  if (w.inRange) return html`<span class="cp-in">Dans ta fourchette${w.low != null ? ` · dès ${eur(w.low)}` : ''}</span>`;
-  if (w.low != null) return `En vente dès ${eur(w.low)}`;
+  if (w.inRange) return html`<span class="cp-in">Dans ta fourchette${w.low != null ? ` · dès ${eur(w.low)} · toutes langues` : ''}</span>`;
+  if (w.low != null) return `En vente dès ${eur(w.low)} · toutes langues`;
   return w.checkedAt ? 'Aucune offre connue' : 'Prix pas encore vérifié';
 }
 
@@ -92,7 +93,7 @@ export function openAlertSheet({ card, finishes, fin, existing = null, priceOf, 
   const showNow = f => {
     const p = priceOf(f);
     now.textContent = p?.allEditions ? `${NO_OWN}${p.eur != null ? ` · prix toutes éditions : cote ${eur(p.eur)}` : ''}`
-      : p?.low != null ? `Actuellement dès ${eur(p.low)}${p.eur != null ? ` · cote ${eur(p.eur)}` : ''}`
+      : p?.low != null ? `Actuellement dès ${eur(p.low)} (toutes langues, tous états)${p.eur != null ? ` · cote ${eur(p.eur)}` : ''}`
       : p?.eur != null ? `Cote ${eur(p.eur)}` : 'Pas de prix connu pour cette version';
   };
   showNow(fin);
@@ -137,9 +138,9 @@ export function openAlertSheet({ card, finishes, fin, existing = null, priceOf, 
     }
     await s.close();
     onDone?.();
-    const msg = w.inRange ? `Déjà dans ta fourchette : dès ${eur(w.low)}` : existing ? 'Envie modifiée' : 'Ajoutée à tes envies';
+    const msg = w.inRange ? `Déjà dans ta fourchette : dès ${eur(w.low)}, toutes langues` : existing ? 'Envie modifiée' : 'Ajoutée à tes envies';
     // « Voir » empile Envies sur l'écran courant : ← et Retour reviennent sur la fiche
-    toast(msg, { action: 'Voir', onAction: () => go('#/marche/envies') });
+    toast(msg, { action: 'Voir', onAction: () => go('#/acheter/envies') });
   });
   return s;
 }

@@ -3,7 +3,10 @@
 - sw.js : VERSION = hash du contenu des fichiers de l'appli (fins de ligne normalisées en LF, donc identique
   sous Windows et sous Linux), SHELL = index.html, manifest, icônes (svg, png) et tous les fichiers de css/, js/, fonts/,
   VENDOR = hash de vendor/ (cache séparé, gardé d'une version à l'autre tant que vendor/ ne change pas).
-- data/manifest.json : {"v": "<date ISO>", "files": {"data/…": "<8 hex>"}} pour chaque data/**/*.json et *.bin.
+- data/manifest.json : {"v": "<date ISO>", "files": {"data/…": "<8 hex>"}} pour chaque data/**/*.json et *.bin,
+  sauf les dossiers de SKIP_DATA, que l'appli ne lit pas (historique quotidien du scellé data/market/histx/, sources du
+  calendrier data/calendar/ : manual.json et auto.json ; l'appli lit data/calendar.json). Ils partent quand même dans
+  le site publié.
 
     python tools/release.py                  écrit sw.js et data/manifest.json
     python tools/release.py --check          vérifie seulement que sw.js est à jour (code de sortie 1 sinon)
@@ -22,6 +25,8 @@ import sys
 TOPS = ('css', 'js', 'fonts')
 FIXED = ['index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png']
 TEXT = ('.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.svg', '.txt', '.md')
+# dossiers de data/ hors du manifest (aucun écran ne les lit : un manifest plus court, lu à chaque démarrage)
+SKIP_DATA = ('data/market/histx/', 'data/calendar/')
 
 
 def lf(path, data):
@@ -93,7 +98,7 @@ def data_manifest(root):
     files = {}
     base = os.path.join(root, 'data')
     for f in walk(root, 'data') if os.path.isdir(base) else []:
-        if f == 'data/manifest.json' or not f.lower().endswith(('.json', '.bin')):
+        if f == 'data/manifest.json' or not f.lower().endswith(('.json', '.bin')) or f.startswith(SKIP_DATA):
             continue
         with open(os.path.join(root, f), 'rb') as fh:
             files[f] = hashlib.sha256(lf(f, fh.read())).hexdigest()[:8]

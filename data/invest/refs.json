@@ -1,0 +1,1384 @@
+{
+ "v": 1,
+ "updated": "2026-11-28",
+ "note": "Paramètres d’Investir tenus à la main (SPEC-ETAPE1 §4.3). Chaque valeur porte sa source (src) et verified : true = lue sur une source officielle (site public, texte de loi, page d’aide de la plateforme) le 28/11/2026 ; false = reprise d’une source secondaire, sans relecture officielle (l’interface dit « taux indicatif, à vérifier »).",
+ "livretA": {
+  "label": "Taux du Livret A",
+  "src": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2365",
+  "rules": "Intérêts par quinzaine (1er et 16 du mois) ; un versement compte à partir de la quinzaine suivante, un retrait dès le début de sa quinzaine ; intérêts ajoutés au capital le 31 décembre ; plafond 22 950 €.",
+  "rates": [
+   {
+    "from": "2008-08-01",
+    "pct": 4,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2009-02-01",
+    "pct": 2.5,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2009-05-01",
+    "pct": 1.75,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2009-08-01",
+    "pct": 1.25,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2010-08-01",
+    "pct": 1.75,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2011-02-01",
+    "pct": 2,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2011-08-01",
+    "pct": 2.25,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2013-02-01",
+    "pct": 1.75,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2013-08-01",
+    "pct": 1.25,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2014-08-01",
+    "pct": 1,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2015-08-01",
+    "pct": 0.75,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2020-02-01",
+    "pct": 0.5,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2022-02-01",
+    "pct": 1,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2022-08-01",
+    "pct": 2,
+    "src": "https://www.banque-france.fr/system/files/2023-08/er-2022_rapport_web.pdf",
+    "verified": false
+   },
+   {
+    "from": "2023-02-01",
+    "pct": 3,
+    "src": "https://www.banque-france.fr/system/files/2024-07/ER-2023_web.pdf",
+    "verified": true
+   },
+   {
+    "from": "2025-02-01",
+    "pct": 2.4,
+    "src": "https://www.banque-france.fr/system/files/2026-07/ER2025_A4_Cadre-juridique.pdf",
+    "verified": true
+   },
+   {
+    "from": "2025-08-01",
+    "pct": 1.7,
+    "src": "https://www.banque-france.fr/system/files/2026-07/ER2025_A4_Cadre-juridique.pdf",
+    "verified": true
+   },
+   {
+    "from": "2026-02-01",
+    "pct": 1.5,
+    "src": "https://www.banque-france.fr/system/files/2026-07/ER2025_A4_Cadre-juridique.pdf",
+    "verified": true
+   },
+   {
+    "from": "2026-08-01",
+    "pct": 1.7,
+    "src": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2365",
+    "verified": true,
+    "note": "du 1er août 2026 au 31 janvier 2027 (arrêté du 28 juillet 2026)"
+   }
+  ]
+ },
+ "cpi": {
+  "label": "Indice des prix à la consommation, ensemble des ménages, France, ensemble (IPC)",
+  "base": "2025",
+  "baseLabel": "base 100 en 2025",
+  "idbank": "011814630",
+  "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+  "api": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/011814630",
+  "seen": "2026-11-28",
+  "verified": true,
+  "values": [
+   {
+    "m": "2015-01",
+    "v": 81.74,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-02",
+    "v": 82.28,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-03",
+    "v": 82.82,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-04",
+    "v": 82.91,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-05",
+    "v": 83.11,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-06",
+    "v": 83.05,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-07",
+    "v": 82.7,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-08",
+    "v": 82.97,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-09",
+    "v": 82.64,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-10",
+    "v": 82.68,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-11",
+    "v": 82.53,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2015-12",
+    "v": 82.71,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-01",
+    "v": 81.92,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-02",
+    "v": 82.13,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-03",
+    "v": 82.7,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-04",
+    "v": 82.75,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-05",
+    "v": 83.09,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-06",
+    "v": 83.2,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-07",
+    "v": 82.89,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-08",
+    "v": 83.16,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-09",
+    "v": 82.96,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-10",
+    "v": 82.98,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-11",
+    "v": 82.97,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2016-12",
+    "v": 83.22,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-01",
+    "v": 83.01,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-02",
+    "v": 83.11,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-03",
+    "v": 83.65,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-04",
+    "v": 83.72,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-05",
+    "v": 83.76,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-06",
+    "v": 83.77,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-07",
+    "v": 83.48,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-08",
+    "v": 83.91,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-09",
+    "v": 83.78,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-10",
+    "v": 83.86,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-11",
+    "v": 83.94,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2017-12",
+    "v": 84.21,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-01",
+    "v": 84.13,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-02",
+    "v": 84.1,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-03",
+    "v": 84.95,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-04",
+    "v": 85.09,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-05",
+    "v": 85.46,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-06",
+    "v": 85.47,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-07",
+    "v": 85.39,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-08",
+    "v": 85.8,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-09",
+    "v": 85.62,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-10",
+    "v": 85.71,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-11",
+    "v": 85.53,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2018-12",
+    "v": 85.55,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-01",
+    "v": 85.16,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-02",
+    "v": 85.21,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-03",
+    "v": 85.9,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-04",
+    "v": 86.17,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-05",
+    "v": 86.26,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-06",
+    "v": 86.46,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-07",
+    "v": 86.3,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-08",
+    "v": 86.7,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-09",
+    "v": 86.4,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-10",
+    "v": 86.36,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-11",
+    "v": 86.41,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2019-12",
+    "v": 86.79,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-01",
+    "v": 86.43,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-02",
+    "v": 86.43,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-03",
+    "v": 86.47,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-04",
+    "v": 86.44,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-05",
+    "v": 86.57,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-06",
+    "v": 86.64,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-07",
+    "v": 86.97,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-08",
+    "v": 86.89,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-09",
+    "v": 86.44,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-10",
+    "v": 86.41,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-11",
+    "v": 86.59,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2020-12",
+    "v": 86.78,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-01",
+    "v": 86.91,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-02",
+    "v": 86.91,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-03",
+    "v": 87.43,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-04",
+    "v": 87.52,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-05",
+    "v": 87.8,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-06",
+    "v": 87.92,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-07",
+    "v": 87.97,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-08",
+    "v": 88.5,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-09",
+    "v": 88.31,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-10",
+    "v": 88.67,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-11",
+    "v": 89.0,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2021-12",
+    "v": 89.17,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-01",
+    "v": 89.39,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-02",
+    "v": 90.07,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-03",
+    "v": 91.35,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-04",
+    "v": 91.75,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-05",
+    "v": 92.36,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-06",
+    "v": 93.06,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-07",
+    "v": 93.32,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-08",
+    "v": 93.74,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-09",
+    "v": 93.21,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-10",
+    "v": 94.17,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-11",
+    "v": 94.47,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2022-12",
+    "v": 94.38,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-01",
+    "v": 94.75,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-02",
+    "v": 95.73,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-03",
+    "v": 96.56,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-04",
+    "v": 97.15,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-05",
+    "v": 97.1,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-06",
+    "v": 97.27,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-07",
+    "v": 97.32,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-08",
+    "v": 98.29,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-09",
+    "v": 97.78,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-10",
+    "v": 97.92,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-11",
+    "v": 97.75,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2023-12",
+    "v": 97.88,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-01",
+    "v": 97.72,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-02",
+    "v": 98.56,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-03",
+    "v": 98.77,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-04",
+    "v": 99.27,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-05",
+    "v": 99.3,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-06",
+    "v": 99.38,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-07",
+    "v": 99.56,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-08",
+    "v": 100.09,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-09",
+    "v": 98.85,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-10",
+    "v": 99.13,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-11",
+    "v": 98.98,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2024-12",
+    "v": 99.17,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-01",
+    "v": 99.33,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-02",
+    "v": 99.35,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-03",
+    "v": 99.53,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-04",
+    "v": 100.09,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-05",
+    "v": 99.96,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-06",
+    "v": 100.34,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-07",
+    "v": 100.55,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-08",
+    "v": 100.97,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-09",
+    "v": 99.99,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-10",
+    "v": 100.06,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-11",
+    "v": 99.88,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2025-12",
+    "v": 99.95,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-01",
+    "v": 99.62,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-02",
+    "v": 100.24,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-03",
+    "v": 101.21,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-04",
+    "v": 102.25,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-05",
+    "v": 102.38,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-06",
+    "v": 102.11,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-07",
+    "v": 102.68,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-08",
+    "v": 103.35,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-09",
+    "v": 103.07,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-10",
+    "v": 103.46,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true
+   },
+   {
+    "m": "2026-11",
+    "v": 102.78,
+    "src": "https://www.insee.fr/fr/statistiques/serie/011814630",
+    "verified": true,
+    "provisional": true
+   }
+  ]
+ },
+ "fees": {
+  "cardmarket": {
+   "label": "Cardmarket, vendeur particulier",
+   "pct": {
+    "value": 5,
+    "src": "https://help.cardmarket.com/fr/ShippingCosts",
+    "verified": false
+   },
+   "note": "Cardmarket : 5 % du prix des articles, pas des frais de port",
+   "trackedOver": {
+    "value": 25,
+    "src": "https://help.cardmarket.com/en/ShippingCosts",
+    "verified": false,
+    "note": "envoi suivi obligatoire au-dessus de 25 €"
+   }
+  },
+  "ebay": {
+   "label": "eBay.fr, vendeur particulier",
+   "pct": {
+    "value": 0,
+    "src": "https://www.ebay.fr/help/selling/fees-credits-invoices/frais-pour-les-vendeurs-particuliers?id=4822",
+    "verified": true
+   },
+   "note": "eBay : pas de frais de vente pour un particulier installé dans l’Espace économique européen (des frais s’appliquent au-delà de 150 annonces par mois ou pour un envoi hors zone euro)"
+  },
+  "vinted": {
+   "label": "Vinted",
+   "pct": {
+    "value": 0,
+    "src": "https://www.vinted.fr/pricelist",
+    "verified": true
+   },
+   "note": "Vinted : pas de commission pour le vendeur ; l’acheteur paie les frais Vinted (en général 5 % + 0,70 €)"
+  },
+  "leboncoin": {
+   "label": "Leboncoin",
+   "pct": {
+    "value": 0,
+    "src": "https://www.leboncoin.fr/",
+    "verified": false
+   },
+   "note": "Leboncoin : pas de commission pour le vendeur, frais de service payés par l’acheteur"
+  },
+  "main-propre": {
+   "label": "En main propre",
+   "pct": {
+    "value": 0,
+    "src": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31725",
+    "verified": true
+   },
+   "note": "En main propre : aucun frais de plateforme"
+  },
+  "autre": {
+   "label": "Autre",
+   "pct": {
+    "value": 0,
+    "src": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31725",
+    "verified": false
+   },
+   "note": "Autre : indique les frais toi-même"
+  }
+ },
+ "postage": {
+  "label": "Tarifs La Poste au guichet, vers la France (métropole, Monaco, Andorre, outre-mer)",
+  "src": "https://www.laposte.fr/tarifs-postaux-courrier-lettres-timbres",
+  "tables": [
+   {
+    "id": "2026",
+    "label": "Tarifs 2026",
+    "from": "2026-01-01",
+    "to": "2026-12-31",
+    "src": "https://www.laposte.fr/tarifs-postaux-courrier-lettres-timbres",
+    "verified": true,
+    "rows": [
+     {
+      "id": "lv20",
+      "label": "Lettre verte, 20 g",
+      "group": "Lettre",
+      "tracked": false,
+      "eur": 1.52,
+      "src": "https://www.laposte.fr/tarif-lettre-verte",
+      "verified": true
+     },
+     {
+      "id": "lv100",
+      "label": "Lettre verte, 100 g",
+      "group": "Lettre",
+      "tracked": false,
+      "eur": 3.1,
+      "src": "https://www.laposte.fr/tarifs-postaux-courrier-lettres-timbres",
+      "verified": false
+     },
+     {
+      "id": "ls20",
+      "label": "Lettre verte suivie, 20 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 2.02,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "ls100",
+      "label": "Lettre verte suivie, 100 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 3.6,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "ls250",
+      "label": "Lettre verte suivie, 250 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 5.74,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "ls500",
+      "label": "Lettre verte suivie, 500 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 7.91,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "r1",
+      "label": "Lettre recommandée R1, 20 g",
+      "group": "Recommandé",
+      "tracked": true,
+      "eur": 6.11,
+      "src": "https://www.laposte.fr/professionnel/tarifs-postaux-courrier-lettres-timbres",
+      "verified": true
+     },
+     {
+      "id": "col250",
+      "label": "Colissimo, 250 g",
+      "group": "Colis",
+      "tracked": true,
+      "eur": 5.49,
+      "src": "https://www.laposte.fr/tarifs-postaux-colis",
+      "verified": true
+     },
+     {
+      "id": "col500",
+      "label": "Colissimo, 500 g",
+      "group": "Colis",
+      "tracked": true,
+      "eur": 7.59,
+      "src": "https://www.laposte.fr/tarifs-postaux-colis",
+      "verified": false
+     },
+     {
+      "id": "col1k",
+      "label": "Colissimo, 1 kg",
+      "group": "Colis",
+      "tracked": true,
+      "eur": 9.59,
+      "src": "https://www.laposte.fr/tarifs-postaux-colis",
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "2027",
+    "label": "Tarifs 2027",
+    "from": "2027-01-01",
+    "to": null,
+    "src": "https://www.laposte.fr/tarifs-postaux-courrier-lettres-timbres",
+    "verified": true,
+    "rows": [
+     {
+      "id": "lv20",
+      "label": "Lettre verte, 20 g",
+      "group": "Lettre",
+      "tracked": false,
+      "eur": 1.67,
+      "src": "https://www.laposte.fr/tarif-lettre-verte",
+      "verified": true
+     },
+     {
+      "id": "lv100",
+      "label": "Lettre verte, 100 g",
+      "group": "Lettre",
+      "tracked": false,
+      "eur": 3.34,
+      "src": "https://www.laposte.fr/tarifs-postaux-courrier-lettres-timbres",
+      "verified": false
+     },
+     {
+      "id": "ls20",
+      "label": "Lettre verte suivie, 20 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 2.17,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "ls100",
+      "label": "Lettre verte suivie, 100 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 3.84,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "ls250",
+      "label": "Lettre verte suivie, 250 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 6.26,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "ls500",
+      "label": "Lettre verte suivie, 500 g",
+      "group": "Lettre suivie",
+      "tracked": true,
+      "eur": 8.48,
+      "src": "https://www.laposte.fr/tarif-lettre-suivie",
+      "verified": true
+     },
+     {
+      "id": "r1",
+      "label": "Lettre recommandée R1, 20 g",
+      "group": "Recommandé",
+      "tracked": true,
+      "eur": 6.47,
+      "src": "https://www.laposte.fr/professionnel/tarifs-postaux-courrier-lettres-timbres",
+      "verified": true
+     },
+     {
+      "id": "col250",
+      "label": "Colissimo, 250 g",
+      "group": "Colis",
+      "tracked": true,
+      "eur": 5.79,
+      "src": "https://www.laposte.fr/tarifs-postaux-colis",
+      "verified": true
+     },
+     {
+      "id": "col500",
+      "label": "Colissimo, 500 g",
+      "group": "Colis",
+      "tracked": true,
+      "eur": 7.99,
+      "src": "https://www.laposte.fr/tarifs-postaux-colis",
+      "verified": false
+     },
+     {
+      "id": "col1k",
+      "label": "Colissimo, 1 kg",
+      "group": "Colis",
+      "tracked": true,
+      "eur": 10.09,
+      "src": "https://www.laposte.fr/tarifs-postaux-colis",
+      "verified": true
+     }
+    ]
+   }
+  ]
+ },
+ "tax": {
+  "threshold": {
+   "value": 5000,
+   "label": "Exonération si le prix de vente ne dépasse pas 5 000 € (par objet, ou par ensemble vendu ensemble)",
+   "src": "https://bofip.impots.gouv.fr/bofip/4151-PGP.html/identifiant=BOI-RPPM-PVBMC-20-10-20181231",
+   "verified": true
+  },
+  "forfait": {
+   "rate": {
+    "value": 6,
+    "label": "Taxe forfaitaire sur les objets de collection (CGI art. 150 VK, 2° du I de l’art. 150 VI)",
+    "src": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000036428328",
+    "verified": true
+   },
+   "crds": {
+    "value": 0.5,
+    "label": "CRDS ajoutée à la taxe forfaitaire",
+    "src": "https://www.economie.gouv.fr/particuliers/vente-objet-precieux-fiscalite-taxe",
+    "verified": true
+   }
+  },
+  "plusValues": {
+   "ir": {
+    "value": 19,
+    "label": "Impôt sur la plus-value des biens meubles (CGI art. 150 UA, 200 B)",
+    "src": "https://bofip.impots.gouv.fr/bofip/3788-PGP.html/identifiant=BOI-RPPM-PVBMC-10-20140401",
+    "verified": false
+   },
+   "ps": {
+    "value": 17.2,
+    "label": "Prélèvements sociaux sur la plus-value",
+    "src": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054336623",
+    "verified": true,
+    "note": "17,2 % et non 18,6 % : la LFSS 2026 porte la CSG du capital à 10,6 % (CSS art. L136-8, I, 2°), mais le IV du même article garde 9,2 % pour « les plus-values mentionnées au 2° du I de l’article L. 136-7 », c’est-à-dire celles des articles 150 U à 150 UC du CGI, dont les biens meubles (150 UA). Version en vigueur au 28/11/2026.",
+    "also": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053584839"
+   }
+  },
+  "abattement": {
+   "perYear": {
+    "value": 5,
+    "label": "Abattement par année pleine de détention",
+    "src": "https://bofip.impots.gouv.fr/bofip/3788-PGP.html/identifiant=BOI-RPPM-PVBMC-10-20140401",
+    "verified": true
+   },
+   "after": {
+    "value": 2,
+    "label": "Au-delà de la 2e année (exonération totale après 22 ans)",
+    "src": "https://bofip.impots.gouv.fr/bofip/3788-PGP.html/identifiant=BOI-RPPM-PVBMC-10-20140401",
+    "verified": true
+   }
+  }
+ },
+ "dac7": {
+  "count": {
+   "value": 30,
+   "label": "30 ventes ou plus dans l’année",
+   "src": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006312533",
+   "verified": true
+  },
+  "amount": {
+   "value": 2000,
+   "label": "plus de 2 000 € dans l’année",
+   "src": "https://www.impots.gouv.fr/revenus-de-plateformes-collaboratives",
+   "verified": true
+  },
+  "platforms": [
+   "cardmarket",
+   "ebay",
+   "vinted",
+   "leboncoin"
+  ],
+  "src": "https://bofip.impots.gouv.fr/bofip/13729-PGP.html/identifiant=BOI-INT-AEA-30-10-20230111",
+  "verified": true
+ },
+ "links": [
+  {
+   "id": "cartes",
+   "label": "Cartes à collectionner : quels impôts ?",
+   "sub": "economie.gouv.fr",
+   "url": "https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mes-autres-impots-et-taxes/cartes-collectionner-quels-impots"
+  },
+  {
+   "id": "pokemon",
+   "label": "Les cartes Pokémon sont-elles dans le viseur du fisc ?",
+   "sub": "economie.gouv.fr, Bercy décode",
+   "url": "https://www.economie.gouv.fr/bercy-decode/les-cartes-pokemon-sont-elles-desormais-dans-le-viseur-du-fisc"
+  },
+  {
+   "id": "forfait",
+   "label": "Taxe forfaitaire sur les objets précieux",
+   "sub": "bofip.impots.gouv.fr",
+   "url": "https://bofip.impots.gouv.fr/bofip/4151-PGP.html/identifiant=BOI-RPPM-PVBMC-20-10-20181231"
+  },
+  {
+   "id": "option",
+   "label": "Option pour le régime des plus-values",
+   "sub": "bofip.impots.gouv.fr",
+   "url": "https://bofip.impots.gouv.fr/bofip/4161-PGP.html/identifiant=BOI-RPPM-PVBMC-20-20-20140401"
+  },
+  {
+   "id": "meubles",
+   "label": "Plus-values sur les biens meubles",
+   "sub": "bofip.impots.gouv.fr",
+   "url": "https://bofip.impots.gouv.fr/bofip/3788-PGP.html/identifiant=BOI-RPPM-PVBMC-10-20140401"
+  },
+  {
+   "id": "plateformes",
+   "label": "Revenus de plateformes collaboratives",
+   "sub": "impots.gouv.fr",
+   "url": "https://www.impots.gouv.fr/revenus-de-plateformes-collaboratives"
+  },
+  {
+   "id": "dac7",
+   "label": "Code général des impôts, article 1649 ter C",
+   "sub": "legifrance.gouv.fr",
+   "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006312533"
+  }
+ ]
+}

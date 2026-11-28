@@ -1,0 +1,40 @@
+{
+  "about": "INV (v3 étape 1, SPEC-ETAPE1 §6 Investir) : Portefeuille vide puis rempli (lots, ventes, suivis avec objectif), feuilles ⓘ (avertissement), « J'ai vendu », objectif et note, Indices (ères, types, vieille ère, pistes), Cotes, Outils, les trois calculateurs remplis et un outil inconnu.",
+  "steps": [
+    {"name": "inv-portefeuille-vide", "hash": "#/investir/portefeuille", "wait": 800},
+    {"name": "inv-portefeuille", "hash": "#/investir/portefeuille", "wait": 1500, "actions": [
+      ["eval", "async () => { const col = await import('./js/state/collection.js'); col.sealedSet(719691, { qty: 3, cost: 49.9, at: '2024-03-01' }); col.sealedSet(568765, { qty: 1, cost: 180, at: '2021-08-27' }); col.sealedSet(903956, { qty: 2, cost: 215.64, at: '2026-11-07' }); col.sealedSet(798924, { qty: 1, cost: null, at: '' }); if (!col.watching(683009)) col.toggleWatch(683009); col.watchSet(683009, { target: 260, note: 'Pour compléter Zénith Suprême' }); if (!col.watching(846744)) col.toggleWatch(846744); if (!col.salesAll().length) col.saleAdd({ at: '2026-10-12', kind: 'sealed', ref: 719695, name: 'Bundle – 151', qty: 1, price: 118, fees: 5.9, ship: 7.99, platform: 'cardmarket', cost: 32.5, bought: '2023-10-01' }); if (col.salesAll().length < 2) col.saleAdd({ at: '2025-06-03', kind: 'sealed', ref: 683009, name: 'Coffret Dresseur d’Élite – Zénith Suprême', qty: 2, price: 260, fees: 0, ship: 9.59, platform: 'vinted', cost: 110, bought: '2023-01-20' }); }"],
+      ["wait", 1500], ["waitfor", "#v-invest .iv-lots .row"]]},
+    {"name": "inv-portefeuille-info", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "inv-portefeuille-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-vendu", "actions": [["click", "#v-invest .iv-lots [data-lot]"], ["waitfor", "dialog.sheet[open] .menu"], ["wait", 300], ["click", "dialog.sheet[open] .menu [data-i='0']"], ["waitfor", "dialog.sheet[open] form.sl-form"], ["fill", "dialog.sheet[open] [name=price]", "1 900,00"], ["wait", 400]]},
+    {"name": "inv-vendu-ferme", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-objectif", "actions": [["click", "#v-invest .iv-watches [data-watch]"], ["waitfor", "dialog.sheet[open] form"], ["wait", 400]]},
+    {"name": "inv-objectif-ferme", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-indices", "hash": "#/investir/indices", "wait": 2000, "content": "#v-invest .iv-isum"},
+    {"name": "inv-indices-sv-etb", "hash": "#/investir/indices?ere=sv&type=etb", "wait": 1500, "content": "#v-invest .iv-isum"},
+    {"name": "inv-indices-platine", "hash": "#/investir/indices?ere=pl", "wait": 1500, "content": "#v-invest .iv-isum"},
+    {"name": "inv-indices-info", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "inv-indices-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-indices-pistes", "actions": [["eval", "() => document.querySelector('#v-invest .iv-pistes')?.scrollIntoView()"], ["wait", 600]]},
+    {"name": "inv-pistes-info", "actions": [["click", "#v-invest .iv-pistes [data-warn]"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "inv-pistes-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-cotes", "hash": "#/investir/cotes", "wait": 2000},
+    {"name": "inv-outils", "hash": "#/investir/outils", "wait": 600},
+    {"name": "inv-outils-info", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "inv-outils-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-outil-frais", "hash": "#/outil/frais", "wait": 1000, "content": "#v-tool form", "actions": [
+      ["fill", "#v-tool [name=price]", "60,00"], ["fill", "#v-tool [name=buyer]", "3,84"], ["fill", "#v-tool [name=pack]", "0,80"], ["wait", 400]]},
+    {"name": "inv-outil-frais-2027", "actions": [["click", "#v-tool [data-table='2027']"], ["wait", 300]]},
+    {"name": "inv-outil-frais-info", "actions": [["click", ".appbar .acts [data-act]:last-child"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "inv-outil-frais-info-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-outil-booster", "hash": "#/outil/booster?serie=sv03.5", "wait": 2000, "content": "#v-tool .tl-bpick"},
+    {"name": "inv-outil-booster-defaut", "hash": "#/outil/booster", "wait": 2000, "content": "#v-tool .tl-bpick"},
+    {"name": "inv-outil-fiscalite", "hash": "#/outil/fiscalite", "wait": 1000, "content": "#v-tool form", "actions": [
+      ["fill", "#v-tool [name=price]", "6 000"], ["fill", "#v-tool [name=cost]", "2 000"], ["fill", "#v-tool [name=since]", "2020-01-15"], ["wait", 400]]},
+    {"name": "inv-outil-fiscalite-meuble", "actions": [["click", "#v-tool [data-nat='meuble']"], ["wait", 300]]},
+    {"name": "inv-outil-fiscalite-collection", "actions": [["click", "#v-tool [data-coll]"], ["waitfor", "dialog.sheet[open]"], ["wait", 400]]},
+    {"name": "inv-outil-fiscalite-collection-fermee", "actions": [["key", "Escape"], ["wait", 400]]},
+    {"name": "inv-outil-inconnu", "hash": "#/outil/inconnu", "wait": 400}
+  ]
+}

@@ -1,5 +1,6 @@
-/* Marché (Cotes, Scellé, Mon scellé, Envies) et fiche produit. Tout est sous .mk-view / .mk-prod (ou préfixé mk-) :
-   la feuille est chargée pour toute l'appli. Composants partagés (lignes, puces, tuiles produit…) : css/base.css. */
+/* Feuille commune du scellé (Acheter › Scellé et Envies, Investir › Portefeuille, Cotes et Indices, fiche produit) :
+   classes mk-*, sections .mk-view / .mk-sec. Tout est sous .mk-view / .mk-prod (ou préfixé mk-). Styles propres à
+   Acheter et à la fiche produit : css/views/acheter.css ; composants partagés (lignes, puces…) : css/base.css. */
 
 /* ---------- squelettes ---------- */
 .mk-sk-hero { display: block; width: 168px; height: 28px; border-radius: 8px; }
@@ -65,7 +66,7 @@
 /* sans photo, série connue : couverture générée (logo de la série au centre, pictogramme et type dans un coin) */
 .p-gen { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; }
 .ptile-img:has(> .p-gen), .row .sq:has(> .p-gen), .mk-pimg:has(> .p-gen) { background: var(--surface); }
-.row .sq:has(> .p-gen) { box-shadow: inset 0 0 0 1px var(--line); }
+.row .sq:has(> .p-gen) { position: relative; box-shadow: inset 0 0 0 1px var(--line); }   /* la couverture (inset: 0) reste dans le carré */
 .p-gen > .setlogo { width: 76%; height: 34%; margin-top: -8%; }
 .p-gen-k {
   position: absolute; left: 8px; right: 8px; bottom: 7px; display: flex; align-items: center; gap: 4px; min-width: 0;

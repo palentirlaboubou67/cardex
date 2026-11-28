@@ -100,7 +100,7 @@ with sync_playwright() as p:
     pg.evaluate("() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'navigate', url: location.origin + '/index.html#/marche/envies' } }))")
     pg.evaluate("() => window.__cardex.settled()")
     h = pg.evaluate("() => [location.hash, document.querySelector('.tabbar [aria-current=page]')?.dataset.tab]")
-    check(h == ["#/marche/envies", "market"], "message navigate -> #/marche/envies (onglet Marché)", h)
+    check(h == ["#/acheter/envies", "buy"], "message navigate -> #/acheter/envies (onglet Acheter)", h)
 
     # 4. finitions v1
     st = pg.evaluate("""async () => { const C = await import('./js/state/collection.js');

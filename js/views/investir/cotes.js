@@ -1,4 +1,4 @@
-// Investir › Cotes (W-P) : valeur de la collection, variation (moy. 7 j vs 30 j), cartes en hausse, en baisse, les plus
+// Investir › Cotes (W-P) : valeur de la collection, évolution (moy. 7 j vs 30 j), cartes en hausse, en baisse, les plus
 // chères. Cotes Cardmarket des fichiers par série (js/data/prices.js) ; une ligne par carte et par finition possédée.
 import { html, setHTML, delegate } from '../../core/dom.js';
 import { eur, num, plural, cardNo, dateFr, nbsp } from '../../core/format.js';
@@ -30,7 +30,7 @@ function compute() {
       priced += n;
       value += now * n;
       // 1re édition / tampon sans produit Cardmarket à part : cote de la carte de base (« prix toutes éditions »),
-      // comptée dans la valeur mais ni moyennes ni variation (ce ne sont pas des ventes de cette version)
+      // comptée dans la valeur mais ni moyennes ni évolution (ce ne sont pas des ventes de cette version)
       const ae = !!p.allEditions;
       const ch = !ae && p.avg7 && p.avg30 ? ((p.avg7 - p.avg30) / p.avg30) * 100 : null;
       if (ch != null) { a7 += p.avg7 * n; a30 += p.avg30 * n; if (ch > 0.5) up++; else if (ch < -0.5) down++; }
@@ -62,7 +62,7 @@ function rowHTML(r) {
   const avg = r.ae ? 'Prix toutes éditions'
     : [r.a7 ? avgPart(7, r.a7) : '', r.a30 ? avgPart(30, r.a30) : ''].filter(Boolean).join(' · ');
   const label = [rec.name, rec.setName, no, f !== 'normal' ? LABEL[f] : '', n > 1 ? `×${n}` : '', r.ae ? `prix toutes éditions ${eur(r.now)}` : eur(r.now),
-    r.ch != null ? `${r.ch > 0 ? 'hausse' : 'baisse'} de ${Math.abs(r.ch).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %` : '',
+    r.ch != null ? `évolution : ${r.ch > 0 ? 'hausse' : 'baisse'} de ${Math.abs(r.ch).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %` : '',
     r.a7 ? `moyenne sur 7 jours ${eur(r.a7)}` : '', r.a30 ? `moyenne sur 30 jours ${eur(r.a30)}` : ''].filter(Boolean).join(', ');
   // ligne 2 : le numéro d'abord (jamais coupé), puis la série (raccourcie si besoin) ;
   // ligne 3 : finition, quantité et moyennes, sur deux lignes plutôt que coupées
@@ -118,7 +118,7 @@ function render() {
   }
   box.querySelector('.hero').textContent = eur(d.value);
   setHTML(box.querySelector('.mk-sum1'), d.priced
-    ? html`${d.ch != null ? deltaHTML(d.ch) : ''}<span>${d.ch != null ? ' (moy. 7 j vs 30 j)' : 'Variation inconnue'}</span><i class="mk-dotsep" aria-hidden="true">·</i>${tri('up', d.up)}<i class="mk-dotsep" aria-hidden="true">·</i>${tri('down', d.down)}`
+    ? html`${d.ch != null ? html`<span>Évolution </span>${deltaHTML(d.ch)}` : ''}<span>${d.ch != null ? ' (moy. 7 j vs 30 j)' : 'Évolution inconnue'}</span><i class="mk-dotsep" aria-hidden="true">·</i>${tri('up', d.up)}<i class="mk-dotsep" aria-hidden="true">·</i>${tri('down', d.down)}`
     : html`<span>Pas encore de cote pour tes cartes</span>`);
   box.querySelector('.mk-sum2').textContent = [plural(d.priced, 'carte cotée', 'cartes cotées'), d.unpriced ? `${num(d.unpriced)} sans cote` : ''].filter(Boolean).join(' · ');
   setHTML(box.querySelector('.chips'), html`${chipsHTML(d)}`);
@@ -190,7 +190,7 @@ export default {
   info: () => ({
     title: 'Cotes',
     body: ['La valeur additionne la cote Cardmarket (tendance) de chaque version que tu possèdes.',
-      'La variation compare la moyenne des ventes des 7 derniers jours à celle des 30 derniers jours, pour chaque carte et chaque version de ta collection.',
+      'L’évolution compare la moyenne des ventes des 7 derniers jours à celle des 30 derniers jours, pour chaque carte et chaque version de ta collection. Elle décrit le passé et ne dit rien des prix à venir.',
       'Prix toutes éditions : Cardmarket ne vend pas cette 1re édition ou cette version tamponnée à part. La cote est celle de la carte de base : elle compte dans la valeur, pas dans les hausses et les baisses.',
       prices.creditText()],
   }),

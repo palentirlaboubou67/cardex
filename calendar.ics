@@ -1,0 +1,86 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Cardex//Calendrier des sorties//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Cardex – sorties
+X-WR-CALDESC:Sorties du JCC Pokémon en France : extensions\, coffrets\, av
+ ant-premières (Cardex).
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:me06@cardex
+DTSTAMP:20261128T000000Z
+DTSTART;VALUE=DATE:20261106
+DTEND;VALUE=DATE:20261107
+SUMMARY:Méga-Évolution – Règne Delta
+DESCRIPTION:Statut : sortie · annonce officielle\nProduits : Display de 36
+  boosters – Règne Delta\, Display de 18 boosters – Règne Delta\, Cof
+ fret Dresseur d’Élite – Règne Delta\, Bundle de 6 boosters – Règn
+ e Delta\, Tripack – Règne Delta\, Booster – Règne Delta\nSource : ht
+ tps://pokemon.gamespress.com/fr/AVIS-MEDIA-le-Pokemon-legendaire-Mega-Rayq
+ uaza-ex-fond-dans-le-c-89473\nCalendrier Cardex (dates indicatives\, véri
+ fie auprès du magasin).
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:mcdo-30-ans@cardex
+DTSTAMP:20261128T000000Z
+DTSTART;VALUE=DATE:20261204
+DTEND;VALUE=DATE:20261205
+SUMMARY:Cartes Pokémon 30 ans dans les Happy Meal McDonald’s
+DESCRIPTION:Statut : annoncée · rumeur\, non confirmée\nJusqu'au : 21 ja
+ nvier 2027\nSource : https://www.journaldugeek.com/2026/10/06/pokemon-mcdo
+ nalds-confirme-enfin-larrivee-des-cartes-30-ans-dans-ses-happy-meal-en-fra
+ nce/\nCalendrier Cardex (dates indicatives\, vérifie auprès du magasin).
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:fnac-30e@cardex
+DTSTAMP:20261128T000000Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:Coffrets 30ᵉ Anniversaire en exclusivité sur fnac.com
+DESCRIPTION:Statut : annoncée · d'après un revendeur\nProduits : Coffret
+  Collection Ultra-Premium 30ᵉ Journée (Mentali-ex)\, Coffret Collection
+  avec figurine Mewtwo – 30ᵉ Anniversaire\nSource : https://leclaireur.
+ fnac.com/article/cp73072-pokemon-fete-ses-30-ans-un-rendez-vous-exclusif-s
+ ur-fnac-com-pour-les-coffrets-collector/\nCalendrier Cardex (dates indicat
+ ives\, vérifie auprès du magasin).
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:me07-avant-premieres@cardex
+DTSTAMP:20261128T000000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Avant-premières – Poings Fluides
+DESCRIPTION:Statut : annoncée · annonce officielle\nSource : https://poke
+ mon.gamespress.com/fr/AVIS-MEDIA-les-Pokemon-Mega-Evolution-Z-font-leurs-d
+ ebuts-dans-la-nouv\nCalendrier Cardex (dates indicatives\, vérifie auprè
+ s du magasin).
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:me07@cardex
+DTSTAMP:20261128T000000Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:Méga-Évolution – Poings Fluides
+DESCRIPTION:Statut : en précommande · annonce officielle\nAvant-première
+ s : 23 janvier 2027\nJCC Pokémon Live : 4 février 2027\nProduits : Displ
+ ay de 36 boosters – Poings Fluides\, Display de 18 boosters – Poings F
+ luides\, Coffret Dresseur d’Élite – Poings Fluides\, Bundle de 6 boos
+ ters – Poings Fluides\, Blister 1 booster – Poings Fluides\, Tripack 
+ – Poings Fluides\, Booster – Poings Fluides\nSource : https://pokemon.
+ gamespress.com/fr/AVIS-MEDIA-les-Pokemon-Mega-Evolution-Z-font-leurs-debut
+ s-dans-la-nouv\nCalendrier Cardex (dates indicatives\, vérifie auprès du
+  magasin).
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

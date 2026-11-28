@@ -1,9 +1,9 @@
 {
- "about": "V-MKT : Marché (Cotes, Scellé pistes et catalogue, Mon scellé, Envies) et fiche produit. La première étape ajoute du scellé possédé et suivi et trois envies ; les deux dernières vident Mon scellé et les envies.",
+ "about": "V-MKT : l'ancien Marché, réparti entre Acheter (Scellé, Envies) et Investir (Cotes, Portefeuille), et fiche produit. La première étape ajoute du scellé possédé et suivi et trois envies ; les deux dernières vident le portefeuille et les envies. Les pistes sont dans Investir › Indices (inv.json).",
  "steps": [
   {
    "name": "mkt-cotes",
-   "hash": "#/marche/cotes",
+   "hash": "#/investir/cotes",
    "wait": 1200,
    "actions": [
     [
@@ -14,21 +14,21 @@
   },
   {
    "name": "mkt-cotes-baisse",
-   "hash": "#/marche/cotes",
+   "hash": "#/investir/cotes",
    "actions": [
     [
      "click",
-     "#v-market [data-f=\"baisse\"]"
+     "#v-invest [data-f=\"baisse\"]"
     ]
    ]
   },
   {
    "name": "mkt-cotes-cheres",
-   "hash": "#/marche/cotes?filtre=cheres"
+   "hash": "#/investir/cotes?filtre=cheres"
   },
   {
    "name": "mkt-cotes-info",
-   "hash": "#/marche/cotes",
+   "hash": "#/investir/cotes",
    "actions": [
     [
      "click",
@@ -58,53 +58,17 @@
    ]
   },
   {
-   "name": "mkt-pistes",
-   "hash": "#/marche/scelle",
-   "wait": 1200
-  },
-  {
-   "name": "mkt-pistes-avertissement",
-   "hash": "#/marche/scelle",
-   "actions": [
-    [
-     "click",
-     "#v-market .mk-warn"
-    ],
-    [
-     "waitfor",
-     "dialog.sheet[open]"
-    ],
-    [
-     "wait",
-     400
-    ]
-   ]
-  },
-  {
-   "name": "mkt-pistes-avertissement-fermee",
-   "actions": [
-    [
-     "key",
-     "Escape"
-    ],
-    [
-     "wait",
-     400
-    ]
-   ]
-  },
-  {
    "name": "mkt-catalogue",
-   "hash": "#/marche/scelle?vue=catalogue",
+   "hash": "#/acheter/scelle",
    "wait": 800
   },
   {
    "name": "mkt-catalogue-recherche",
-   "hash": "#/marche/scelle?vue=catalogue",
+   "hash": "#/acheter/scelle",
    "actions": [
     [
      "fill",
-     "#v-market .mk-search input",
+     "#v-buy .mk-search input",
      "dracaufeu"
     ],
     [
@@ -115,27 +79,27 @@
   },
   {
    "name": "mkt-catalogue-etb-prix",
-   "hash": "#/marche/scelle?vue=catalogue&type=etb&tri=desc"
+   "hash": "#/acheter/scelle?type=etb&tri=desc"
   },
   {
    "name": "mkt-catalogue-japonais",
-   "hash": "#/marche/scelle?vue=catalogue&langue=ja"
+   "hash": "#/acheter/scelle?langue=ja"
   },
   {
    "name": "mkt-catalogue-suivis",
-   "hash": "#/marche/scelle?vue=catalogue&type=suivis"
+   "hash": "#/acheter/scelle?type=suivis"
   },
   {
    "name": "mkt-catalogue-vide",
-   "hash": "#/marche/scelle?vue=catalogue&q=zzzzzz"
+   "hash": "#/acheter/scelle?q=zzzzzz"
   },
   {
    "name": "mkt-catalogue-plus",
-   "hash": "#/marche/scelle?vue=catalogue&tri=c30",
+   "hash": "#/acheter/scelle?tri=c30",
    "actions": [
     [
      "eval",
-     "document.querySelector('#v-market .mk-cat [data-more]').click()"
+     "document.querySelector('#v-buy .mk-cat [data-more]').click()"
     ],
     [
      "wait",
@@ -144,22 +108,22 @@
    ]
   },
   {
-   "name": "mkt-mon-scelle",
-   "hash": "#/marche/mon-scelle",
+   "name": "mkt-portefeuille",
+   "hash": "#/investir/portefeuille",
    "wait": 800
   },
   {
    "name": "mkt-envies",
-   "hash": "#/marche/envies",
+   "hash": "#/acheter/envies",
    "wait": 1000
   },
   {
    "name": "mkt-envies-notifications",
-   "hash": "#/marche/envies",
+   "hash": "#/acheter/envies",
    "actions": [
     [
      "click",
-     "#v-market [data-ninfo]"
+     "#v-buy [data-ninfo]"
     ],
     [
      "waitfor",
@@ -267,8 +231,8 @@
    "wait": 800
   },
   {
-   "name": "mkt-mon-scelle-vide",
-   "hash": "#/marche/mon-scelle",
+   "name": "mkt-portefeuille-vide",
+   "hash": "#/investir/portefeuille",
    "actions": [
     [
      "eval",
@@ -282,7 +246,7 @@
   },
   {
    "name": "mkt-envies-vide",
-   "hash": "#/marche/envies",
+   "hash": "#/acheter/envies",
    "actions": [
     [
      "eval",

@@ -286,3 +286,119 @@ checks, so mark it « à vérifier à la main » in your report and keep the pla
 
 ## Changelog
 (INT and the orchestrator add what moved here.)
+
+Changes made by the phase A and B owners, their reviews and INT (28/11/2026). The sections above stay the contract;
+this list says what moved and which decisions were taken. Reports: `docs/v3/progress/*.md`; state, test results and
+limits: `docs/v3/ÉTAPE1.md`.
+
+**§1.8 Wording**
+- Disclaimer: the §1.8 text word for word, with **typographic apostrophes** (« n’est », « d’achat », « d’un »), like
+  the rest of the app. One copy: `DISCLAIMER` in `js/features/invest.js` (re-exported by `js/views/investir/outils.js`);
+  `router_test.py` 108/108b and `invest_test.py` compare against it. It closes every Investir ⓘ sheet (`.iv-disc`) and
+  the bottom of Investir › Outils and of every tool (`.tl-disc`).
+- « Plus-value » stays only as the legal name of the tax regime (Fiscalité). `js/data/sealed.js` `ideas()` texts and
+  `sortOptions()` are neutral at the source (« Les plus fortes évolutions », « Évolution depuis le premier prix »;
+  no « demande tient », « à surveiller avant d’acheter », « occasion »); Indices still rewrites them (no-op now).
+- Objective of a followed product, two rules, two labels: the product page compares the cheapest Cardmarket offer
+  (« En vente sous ton objectif · dès X € · toutes langues »), the portfolio compares the cote (« cote sous ton
+  objectif »). Both ⓘ texts say which.
+- Wish notifications (`js/state/wishes.js`): « Dès X € sur Cardmarket, toutes langues, tous états » and URL
+  `./#/acheter/envies`.
+
+**§2 Ownership and files**
+- `tools/calendar/` has no `__init__.py` and its modules are `cal_*.py` (a `calendar` package would shadow the stdlib
+  module that `email`/`urllib` import).
+- `js/views/investir/refs.js` (INV) loads `data/invest/refs.json`; `js/features/invest.js` stays pure.
+- `js/views/sortie/common.js` (CAL) and `js/views/outil/{frais,booster,fiscalite}.js` (INV) are sub-modules of their views.
+- `css/views/marche.css` stays shared by Acheter, Investir, Sortie, Outil and the product page (`CSS_OF` loads it first).
+- Shot steps: `V-MKT.json` ported to the new routes (`#v-buy`, `#v-invest`; the pistes steps removed, `inv.json` covers
+  them); `shell.json` and `V-DECK.json` use the new routes (`shell.json` keeps `#wishlist` on purpose).
+- `tools/release.py`: `data/manifest.json` skips `data/market/histx/` and `data/calendar/` (no screen reads them;
+  722 entries instead of 1 051). They are still published.
+
+**§3 Navigation**
+- Decks: bar title « Collection »; the segmented control keeps the labels **« Méta actuelle / Saisons passées »**
+  (spec: Actuelle / Passées) and is the first item of the chips row (first deck ≤ 260 px with the search open).
+- Acheter › Scellé opens on the catalogue; the pistes moved to **Investir › Indices**; `vue` is gone
+  (`#/marche/scelle?vue=pistes…` → `#/investir/indices`, any other `vue` is dropped from the address).
+- `#/produit/:id` has no fixed tab (like the card page); deep link → Acheter › Scellé underneath. `#/outil/:id`
+  accepts any `[\w-]+` id; an unknown one shows « Outil introuvable » and « Voir les outils ».
+- Badges: keys `buy/envies` (main.js) and `buy/sorties` (CAL, `calendar.refreshBadge()` at idle and after
+  `markSeen()`); `setTabBadge(tab, key, on, srText)` or the `cardex:tab-badge` event from non-view modules.
+- Old stacks in sessionStorage and old history entries are mapped through `router.redirect()`; right after the update
+  an old Decks stack costs one extra Back step (accepted).
+
+**§4.1 Calendar**
+- Additive fields: `cm {low, d}` (lowest offer of the entry's own products, from the guide), `note`,
+  `extraDates.end`, `links.jp`, `msrp.src {name, url, seen}` (required with `msrp.eur`), `region: "int"` (« vu sur
+  Cardmarket » entries). Dates may be written in French in `manual.json`.
+- **Baseline rule** (first run, no `auto.json`): every product of the cached catalogue is recorded as seen; only a
+  product added in the 30 days before the catalogue date, international, of an expansion unknown to `cm-map.json` or a
+  catch-all one, and not already held by a manual entry, becomes an entry (2 on the real data). Baseline events = the
+  annonces of upcoming top-level entries (dated by their first source) and the précommandes already open.
+- Statuses: a passed day gives `sorti` only for `officiel` and `revendeur` (never a rumour); a « disponible
+  aujourd’hui » press release gives `sorti`; children inherit date, sources and `sorti`; a detected set becomes
+  `sorti` once `cm-map.json` maps its expansion to a set of `data/sets.json`. A rumour or marketplace entry whose date
+  has passed shows « Non confirmée ». No précommande for event/promo families.
+- `unseen()` without `calSeen` counts the last 30 days; `icsFor()` returns '' without a known day; `byCardmarket()`
+  ignores sale/promo families. ICS: day precision only, rumours `STATUS:TENTATIVE`, `REFRESH-INTERVAL` P1D.
+- The RSS feed is not a « broken source »: unreachable → warning, exit 0. Broken Cardmarket cache, invalid
+  `manual.json`/`auto.json`, missing `sets.json`/`cm-map.json` → exit 2.
+- Seed: McDonald's = `rumeur`, Fnac 30ᵉ = `revendeur`, Méga-Rayquaza = `officiel` (« printemps 2027 »), ME06 `sorti`
+  with the Pokécardex prix publics. Not decided (see ÉTAPE1): expiry of dateless « vu sur Cardmarket » entries. Decided on
+  29/11 (orchestrator): the US-only Pokémon Day 2027 collection is hidden (`{"id":"cm-923874","hidden":true}`);
+  calendar_test.py builds its fixtures from manual.json without such hidden overrides. `*.ics text eol=crlf` added
+  to .gitattributes so the checked-out calendar.ics keeps CRLF (RFC 5545).
+
+**§4.2 Shops**
+- `checked` for Ludum, Philibert and UltraJeux = the day the search pattern was read on the shop's home page (no
+  results page opened); the other patterns are `null`. Filtered Cardmarket link = plain search + `&language=2&minCondition=2`,
+  never opened (to check by hand); the plain link stays next to it.
+
+**§4.4 Market**
+- `histx` stores **`av`** (Cardmarket `avg`) next to `a1` and `lo`: the price guide has no `avg1` for sealed products,
+  so `a1` stays empty. A missing column reads as all `null`.
+- Index: outlier relatives dropped; « fewer than 5 products » = median `n` below 5; `box` includes half displays;
+  `built` = last history date. Investir › Indices hides the 30-day change below 8 products and shows each series' own
+  base date.
+- `nb` goes beyond the list: single booster 1; ETB 8 or 10 before Écarlate et Violet; Pokémon Center / « Plus » ETBs,
+  « Enhanced » displays and Japanese boxes `null`.
+- `data/refs/prix.json`: keys = sealed kinds plus `tripack`; `pp` and `constate` both kept, each with its source.
+
+**§4.5 State**
+- **`cost` of a sealed lot is a unit price** (as before v3). `sellSealed` moves `unit × qty` into `sale.cost`; the lot
+  keeps its unit price. Sales carry an optional `bought` (the lot's purchase date, for `taxCompare` and the realised
+  évolution).
+- Follow details live in `watchMeta` next to the `watch` id list (still readable by pre-v3 code); `since` of a follow
+  migrated from v2 = the day of the document's `savedAt`. `watchSet` cannot set `since` (« Annuler » after « Ne plus
+  suivre » restores the follow with today's date).
+- `importText()` returns `salesSkipped` separately; Réglages and the import toast now count ventes.
+
+**§5 APIs**
+- `js/data/calendar.js` adds `refreshBadge()`, `loaded()`, `bounds()`, `sortKey()`, `isPast()`, `today()`,
+  `feedUrls()`, `GROUPS`, `TYPES`. `js/components/wheretobuy.js` adds `load()`, `cmFiltered()`, `searchUrl()`.
+  `js/features/sell.js` adds `parseEur()`; `openSellSheet` never rejects and allows one sale per sheet.
+- `xirr`/`livretA` sign convention: v < 0 money paid, v > 0 money received; `livretA` returns the balance with the
+  interest of completed quinzaines, ceiling ignored. `taxCompare` returns `gain, years, threshold, forfaitRate, pvRate`
+  too. Social levies on plus-values: **17,2 %** (INV's reading of CSS L136-8 IV, to be confirmed by the owner).
+- DAC7: one journal entry = one sale; amount = price − platform fees; only Cardmarket, eBay, Vinted, Leboncoin count.
+
+**§6 Screens**
+- Product page: short version for calendar products missing from the catalogue (`#/produit/924662`); « X € par
+  booster » links to the booster tool only for an international product whose set is in the catalogue; one action per
+  sheet (double tap) on « Mon scellé », « Retirer de mon scellé », « Suivi » and « Ne plus suivre ».
+- Card page: « Voir sur Cardmarket » becomes « Acheter cette carte » (sheet: filtered and plain Cardmarket, eBay,
+  Vinted, Leboncoin). The « Prix bas » cell becomes the qualified line « En vente dès X € · toutes langues, tous états ».
+- Sorties: in « Tout », products released the same day as their set fold into the set row; set rows show no « dès »
+  price; « Prochaine sortie » = next official upcoming set. Sortie: bar title « Sortie », type and set as subtitle.
+- Shared touch targets (`css/base.css`): `.sect a` / `.sect .link` get a 44 px touch area; chart range buttons are
+  at least 44 px wide.
+
+**CI (`.github/workflows/site.yml`)**
+- New step « Calendrier des sorties » after « Cotes Cardmarket » (same `deploy` condition): online on schedule or when
+  « Télécharger » is ticked, `--offline` otherwise; exit 2 is a warning, any other non-zero code fails the job.
+- « Données versionnées » also adds `data/market/histx data/market/index.json data/calendar.json data/calendar
+  calendar.ics`; « Site » copies `calendar.ics` into `_site`.
+- `.cache/cal` is **not** added to the Cardmarket `actions/cache` path: changing the path list changes the cache
+  version, and the first push run would lose the Cardmarket cache (no deploy until the next scheduled run). Offline
+  runs therefore skip the RSS feed, which is harmless (GUIDs already seen are in `auto.json`).

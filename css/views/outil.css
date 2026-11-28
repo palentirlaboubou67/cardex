@@ -1,5 +1,62 @@
-/* Outils d'Investir (#/outil/:id) : styles des calculateurs (INV, phase B).
-   Chargée après css/views/marche.css : js/main.js CSS_OF. */
+/* Outils d'Investir (#/outil/:id : frais, booster, fiscalite) : styles des calculateurs (INV).
+   Chargée après css/views/marche.css : js/main.js CSS_OF. Préfixe tl-. */
+
+.tl-body { padding-top: 8px; }
+@media (min-width: 900px) { .tl-body { max-width: 760px; } }
+/* chargement */
+.tl-sk { display: grid; gap: 12px; padding: 8px var(--gutter); }
+.tl-sk-field { display: block; height: 44px; border-radius: 10px; }
+.tl-sk-field.s { width: 60%; }
+/* formulaire */
+.tl-form { padding: 8px var(--gutter) 4px; }
+.tl-form .mk-fhint { margin-top: -4px; font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); }
+.tl-form .mk-fhint:empty { display: none; }
+.tl-form input[aria-invalid="true"] { outline: 2px solid var(--down); outline-offset: 0; }
+.tl-form .mk-ferr { font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--down); }
+.tl-form label[hidden] { display: none; }
+.tl-form input:disabled { opacity: .5; }
+.tl-seg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.tl-lbl { font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }
+.tl-body > .tl-dac7 .tl-seg, .tl-dac7 .tl-seg { padding: 0 var(--gutter) 8px; justify-content: flex-start; }
+.tl-checkrow { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text); cursor: pointer; }
+.tl-checkrow input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
+.tl-nature { margin: 0; padding: 0; border: 0; min-width: 0; }
+.tl-nature legend { display: flex; align-items: center; gap: 2px; padding: 0; margin-bottom: 6px; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }
+.tl-nature .ibtn.sm { width: 36px; height: 36px; margin: -8px 0; }
+.tl-nature .ibtn.sm::after { content: ''; position: absolute; inset: -4px; }
+.tl-nature .seg button { height: auto; min-height: 32px; padding: 4px 8px; white-space: normal; line-height: 16px; text-align: center; }
+/* résultat */
+.tl-sum { padding-top: 12px; }
+.tl-sum .meta b { color: var(--text); font-weight: 600; }
+.tl-lines { margin-top: 8px; }
+.tl-lines .row { content-visibility: visible; }
+.tl-lines .row.dl .k { width: auto; flex: 1; }
+.tl-lines .row.dl .v { flex: none; display: grid; justify-items: end; text-align: right; padding-right: 8px; }
+.tl-lines .row.dl .v small { font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); font-weight: 400; }
+.tl-total { font-weight: 600; }
+.tl-total .k { color: var(--text); font-weight: 600; }
+.tl-warn { margin: 8px var(--gutter) 0; padding: 8px 12px; border-radius: var(--r-3); background: var(--warn-weak); color: var(--text); font-size: var(--fs-sec); line-height: var(--lh-sec); }
+.tl-src { padding-top: 12px; }
+.tl-res .s.tl-wrap > span { white-space: normal; }
+.tl-res.low { box-shadow: inset 3px 0 0 var(--accent); }
+.tl-res .end { align-self: flex-start; padding-top: 2px; }
+.tl-p { padding: 8px var(--gutter) 0; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }
+.tl-check { color: var(--text-2); font-style: italic; }
+/* prix par booster */
+.tl-bpick { padding: 8px var(--gutter) 4px; }
+.tl-bsum { padding: 8px var(--gutter) 8px; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }
+.tl-brow .end { max-width: 38%; }
+.tl-unit { font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); white-space: nowrap; }
+.tl-brow .s > span { white-space: normal; }
+/* DAC7 */
+.tl-drow { align-items: flex-start; padding-top: 10px; padding-bottom: 10px; content-visibility: visible; }
+.tl-drow .t { display: flex; align-items: center; gap: 8px; }
+.tl-reached { flex: none; padding: 1px 8px; border-radius: var(--r-pill); background: var(--accent-weak); color: var(--accent); font-size: var(--fs-cap); line-height: var(--lh-cap); font-weight: 600; }
+.tl-dbars { margin-top: 4px; }
+.tl-dbars .prog { flex: 1; }
+.tl-dbars .prog .lbl { min-width: 88px; }
+.tl-dbars .progress { flex: 1; max-width: none; }
+.tl-drow.on .progress > i { background: var(--accent); }
 
 /* avertissement en bas de chaque outil (SPEC-ETAPE1 §1.8) */
-.tl-disc { padding: 0 var(--gutter) 24px; }
+.tl-disc { padding: 16px var(--gutter) 24px; }

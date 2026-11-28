@@ -1,0 +1,113 @@
+{
+"v": 1,
+"sets": [
+{
+"id": "me06",
+"name": "Règne Delta",
+"bloc": "me",
+"date": "2026-11-06",
+"total": 103,
+"count": 141,
+"code": "DLR",
+"logo": null,
+"logoLang": null,
+"sym": null,
+"legal": {
+"standard": true,
+"expanded": true
+},
+"tag": null,
+"dark": false
+},
+{
+"id": "30th",
+"name": "30ᵉ Anniversaire",
+"bloc": "me",
+"date": "2026-09-16",
+"total": 128,
+"count": 161,
+"code": "30C",
+"logo": "img/sets/30th.d7b0cb58.webp",
+"logoLang": "fr",
+"sym": "img/sym/30th.54c9b6a8.webp",
+"legal": {
+"standard": true,
+"expanded": true
+},
+"tag": null,
+"dark": false
+},
+{
+"id": "me02.5",
+"name": "Héros Transcendants",
+"bloc": "me",
+"date": "2026-01-30",
+"total": 217,
+"count": 295,
+"code": "ASC",
+"logo": "img/sets/me02.5.f117b040.webp",
+"logoLang": "fr",
+"sym": "img/sym/me02.5.855c0cf3.webp",
+"legal": {
+"standard": true,
+"expanded": true
+},
+"tag": null,
+"dark": false
+},
+{
+"id": "sm1",
+"name": "Soleil et Lune",
+"bloc": "sm",
+"date": "2017-02-03",
+"total": 149,
+"count": 163,
+"code": "SUM",
+"logo": "img/sets/sm1.1606affe.webp",
+"logoLang": "fr",
+"sym": "img/sym/sm1.426c7cc5.webp",
+"legal": {
+"standard": false,
+"expanded": true
+},
+"tag": null,
+"dark": false
+},
+{
+"id": "xy4",
+"name": "Vigueur Spectrale",
+"bloc": "xy",
+"date": "2014-11-05",
+"total": 119,
+"count": 124,
+"code": "PHF",
+"logo": "img/sets/xy4.e8137c4c.webp",
+"logoLang": "fr",
+"sym": "img/sym/xy4.698081ca.webp",
+"legal": {
+"standard": false,
+"expanded": true
+},
+"tag": null,
+"dark": false
+},
+{
+"id": "ex9",
+"name": "EX Émeraude",
+"bloc": "ex",
+"date": "2005-05-09",
+"total": 106,
+"count": 107,
+"code": "EM",
+"logo": "img/sets/ex9.d1c032c2.webp",
+"logoLang": "fr",
+"sym": "img/sym/ex9.fe83e64b.webp",
+"legal": {
+"standard": false,
+"expanded": false
+},
+"tag": null,
+"dark": false
+}
+]
+}

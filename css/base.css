@@ -318,9 +318,10 @@ a.row:active, button.row:active, label.row:active { background: var(--fill); }
 }
 .sect .grow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sect a, .sect .link {
-  flex: none; display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; padding: 0;
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; padding: 0;
   color: var(--accent); font: inherit; font-weight: 600; text-decoration: none;
 }
+.sect a::after, .sect .link::after { content: ''; position: absolute; inset: -13px -6px; }   /* cible tactile 44 px (lien de 18 px) */
 .sect a svg, .sect .link svg { width: 16px; height: 16px; }
 .sect .ibtn { width: 36px; height: 36px; margin: -9px -8px -9px 0; color: var(--text-2); }
 .sect .ibtn::after { content: ''; position: absolute; inset: -4px; }
@@ -764,6 +765,7 @@ dialog.sheet.closing::backdrop { animation: scrim-out var(--dur-2) ease-in forwa
 }
 .chart-axis span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .chart .seg { margin-top: 10px; }
+.chart .seg button { min-width: 44px; }                 /* « 30 j », « 90 j » : 44 px de large au moins */
 .chart-empty { padding: 28px 0; text-align: center; font-size: var(--fs-sec); color: var(--text-2); }
 
 /* ---------- Autres pièces partagées (FINAL-design §6.16) ---------- */

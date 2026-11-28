@@ -147,6 +147,23 @@ button.cp-pv:active { background: var(--fill); }
 @media (max-width: 359px) {
   .cp-price .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
 }
+/* « En vente dès X € · toutes langues, tous états » (offre la moins chère : une ligne à part, avec ses réserves) */
+.cp-low { padding: 4px 12px 0; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cp-low b { font-weight: 600; color: var(--text); }
+.cp-price .cp-kv3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 359px) { .cp-price .cp-kv3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* « Acheter cette carte » : ouvre la feuille des liens */
+.cp-buy { min-height: 56px; }
+.cp-buy .lead { color: var(--accent); }
+.cp-buy .chev { color: var(--text-3); width: 20px; height: 20px; }
+/* feuille « Acheter cette carte » (js/components/wheretobuy.js) */
+.cp-buyfor { padding: 0 0 12px; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); overflow-wrap: anywhere; }
+.sheet-body > .group.wtb-cm, .sheet-body > .group.wtb-list { margin-top: 0; }
+.sheet .wtb-a .t { font-weight: 500; }
+.sheet .wtb-a .chev { width: 18px; height: 18px; color: var(--text-2); }
+.sheet .wtb-note { padding-left: 0; padding-right: 0; }
+.sheet .wtb-off { display: flex; align-items: center; gap: 6px; padding-left: 0; padding-right: 0; }
+.sheet .wtb-off svg { flex: none; width: 16px; height: 16px; }
 
 /* ---------- alerte prix ---------- */
 .cp-wish { gap: 0; padding: 0 4px 0 0; --inset: 52px; }
@@ -157,6 +174,8 @@ button.cp-pv:active { background: var(--fill); }
 .cp-wb:active { background: var(--fill); }
 .cp-wb:focus-visible { outline-offset: -2px; }
 .cp-wish .lead { color: var(--text-2); }
+/* « dès X € · toutes langues » : la ligne passe à la ligne au lieu d'être coupée (la réserve reste lisible, 320 px) */
+.cp-wish .body > .s > span { white-space: normal; }
 .cp-in { color: var(--up); font-weight: 600; }
 .cp-del { flex: none; }
 .cp-aform .cp-now { min-height: 18px; font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); font-variant-numeric: tabular-nums; }

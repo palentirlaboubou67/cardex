@@ -1,0 +1,636 @@
+{
+"version": 1,
+"createdAt": "2026-11-26T16:53:12+0100",
+"products": [
+{
+"idProduct": 271439,
+"name": "Phantom Forces Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 1521,
+"idMetacard": 0,
+"dateAdded": "2007-01-01 00:00:00"
+},
+{
+"idProduct": 895575,
+"name": "30th Celebration: Mewtwo Figure Collection",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6601,
+"idMetacard": 0,
+"dateAdded": "2026-06-30 18:57:18"
+},
+{
+"idProduct": 895577,
+"name": "30th Celebration: Espeon ex Ultra-Premium Collection",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6601,
+"idMetacard": 0,
+"dateAdded": "2026-06-30 19:05:00"
+},
+{
+"idProduct": 903944,
+"name": "Delta Reign Booster Box (18 Boosters)",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:50:05"
+},
+{
+"idProduct": 903945,
+"name": "Delta Reign Booster Bundle",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:50:28"
+},
+{
+"idProduct": 903946,
+"name": "Delta Reign Build & Battle Box",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:51:23"
+},
+{
+"idProduct": 903948,
+"name": "Delta Reign: Seel 3-Pack Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:53:50"
+},
+{
+"idProduct": 903949,
+"name": "Delta Reign: Spritzee 1-Pack Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:54:41"
+},
+{
+"idProduct": 903954,
+"name": "Delta Reign Pokémon Center Elite Trainer Box",
+"idCategory": 1016,
+"categoryName": "Pokémon Elite Trainer Boxes",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:58:22"
+},
+{
+"idProduct": 903955,
+"name": "Delta Reign Elite Trainer Box",
+"idCategory": 1016,
+"categoryName": "Pokémon Elite Trainer Boxes",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:58:47"
+},
+{
+"idProduct": 903956,
+"name": "Delta Reign Booster Box",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:59:13"
+},
+{
+"idProduct": 903957,
+"name": "Delta Reign Sleeved Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:59:35"
+},
+{
+"idProduct": 903958,
+"name": "Delta Reign Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-08-20 16:59:57"
+},
+{
+"idProduct": 912745,
+"name": "Magikarp Special Set",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-09-24 14:04:20"
+},
+{
+"idProduct": 916759,
+"name": "30th Celebration: Tech Sticker Collection Display",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6601,
+"idMetacard": 0,
+"dateAdded": "2026-10-12 13:33:08"
+},
+{
+"idProduct": 917549,
+"name": "CSVH6C: Happy Set Trainers’ Pokémon Box Set",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6922,
+"idMetacard": 0,
+"dateAdded": "2026-10-15 10:30:36"
+},
+{
+"idProduct": 918513,
+"name": "CSV10.6C: White Flare S-Ch Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6929,
+"idMetacard": 0,
+"dateAdded": "2026-10-21 09:10:24"
+},
+{
+"idProduct": 918518,
+"name": "CSV10.5C: Black Bolt S-Ch Booster Box",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6928,
+"idMetacard": 0,
+"dateAdded": "2026-10-21 09:16:39"
+},
+{
+"idProduct": 918804,
+"name": "Aura Seeker Booster Box Case",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6932,
+"idMetacard": 0,
+"dateAdded": "2026-10-23 22:57:22"
+},
+{
+"idProduct": 918805,
+"name": "Aura Seeker Booster Box",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6932,
+"idMetacard": 0,
+"dateAdded": "2026-10-23 22:58:00"
+},
+{
+"idProduct": 918806,
+"name": "Aura Seeker Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6932,
+"idMetacard": 0,
+"dateAdded": "2026-10-23 22:58:25"
+},
+{
+"idProduct": 920176,
+"name": "Mega Rayquaza ex Premium Tournament Collection",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-10-29 18:00:30"
+},
+{
+"idProduct": 921361,
+"name": "Delta Reign: Totodile Coin",
+"idCategory": 1017,
+"categoryName": "Pokémon Coins",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-11-04 12:05:19"
+},
+{
+"idProduct": 922971,
+"name": "30th Celebration Mini Tin Bundle: Day",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6601,
+"idMetacard": 0,
+"dateAdded": "2026-11-10 16:34:57"
+},
+{
+"idProduct": 922972,
+"name": "30th Celebration Mini Tin Bundle: Night",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6601,
+"idMetacard": 0,
+"dateAdded": "2026-11-10 16:35:46"
+},
+{
+"idProduct": 922985,
+"name": "Delta Reign Fun Pack (3 Cards)",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-11-11 17:06:33"
+},
+{
+"idProduct": 923293,
+"name": "Mega Gengar ex, Mega Dragonite ex & Mega Feraligatr ex Special Deck Set",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6963,
+"idMetacard": 0,
+"dateAdded": "2026-11-12 15:19:17"
+},
+{
+"idProduct": 923334,
+"name": "Mega Gengar ex, Mega Dragonite ex & Mega Feraligatr ex Special Deck Set: Dragonite Coin",
+"idCategory": 1017,
+"categoryName": "Pokémon Coins",
+"idExpansion": 6963,
+"idMetacard": 0,
+"dateAdded": "2026-11-12 16:14:07"
+},
+{
+"idProduct": 923335,
+"name": "Mega Gengar ex, Mega Dragonite ex & Mega Feraligatr ex Special Deck Set: Feraligatr Coin",
+"idCategory": 1017,
+"categoryName": "Pokémon Coins",
+"idExpansion": 6963,
+"idMetacard": 0,
+"dateAdded": "2026-11-12 16:15:14"
+},
+{
+"idProduct": 923336,
+"name": "Mega Gengar ex, Mega Dragonite ex & Mega Feraligatr ex Special Deck Set: Gengar Coin",
+"idCategory": 1017,
+"categoryName": "Pokémon Coins",
+"idExpansion": 6963,
+"idMetacard": 0,
+"dateAdded": "2026-11-12 16:16:19"
+},
+{
+"idProduct": 923872,
+"name": "Pokémon TCG Valentine’s Box",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6968,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 13:49:10"
+},
+{
+"idProduct": 923873,
+"name": "Pokémon TCG Valentine's Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6968,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 14:05:12"
+},
+{
+"idProduct": 923874,
+"name": "Pokémon Day 2027 Collection",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 14:27:12"
+},
+{
+"idProduct": 923875,
+"name": "Pokémon Day 2027 Coin",
+"idCategory": 1017,
+"categoryName": "Pokémon Coins",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 14:32:13"
+},
+{
+"idProduct": 923878,
+"name": "Wonderful Waters: Dragonair Mini Tin",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 15:15:39"
+},
+{
+"idProduct": 923879,
+"name": "Wonderful Waters: Slowbro Mini Tin",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 15:18:14"
+},
+{
+"idProduct": 923880,
+"name": "Wonderful Waters: Amaura Mini Tin",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 15:18:59"
+},
+{
+"idProduct": 923881,
+"name": "Wonderful Waters: Froakie Mini Tin",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 15:19:29"
+},
+{
+"idProduct": 923882,
+"name": "Wonderful Waters: Staryu Mini Tin",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6231,
+"idMetacard": 0,
+"dateAdded": "2026-11-16 15:20:42"
+},
+{
+"idProduct": 924030,
+"name": "Delta Reign: Full Set",
+"idCategory": 1654,
+"categoryName": "PCG Set",
+"idExpansion": 6704,
+"idMetacard": 0,
+"dateAdded": "2026-11-18 12:05:09"
+},
+{
+"idProduct": 924065,
+"name": "Feraligatr ex Epic Collection",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 1547,
+"idMetacard": 0,
+"dateAdded": "2026-11-18 15:29:09"
+},
+{
+"idProduct": 924176,
+"name": "Ascended Heroes: Costco 5-Pack Mini Tins",
+"idCategory": 1014,
+"categoryName": "Pokémon Tins",
+"idExpansion": 6395,
+"idMetacard": 0,
+"dateAdded": "2026-11-18 16:05:53"
+},
+{
+"idProduct": 924644,
+"name": "Flowing Fists Build & Battle Box",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:34:02"
+},
+{
+"idProduct": 924645,
+"name": "Flowing Fists Build & Battle Box Display",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:35:39"
+},
+{
+"idProduct": 924646,
+"name": "Flowing Fists Booster Bundle",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:37:19"
+},
+{
+"idProduct": 924647,
+"name": "Flowing Fists: Bastiodon Premium Checklane Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:42:07"
+},
+{
+"idProduct": 924648,
+"name": "Flowing Fists: Primarina Premium Checklane Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:44:57"
+},
+{
+"idProduct": 924649,
+"name": "Flowing Fists: Tynamo 1-Pack Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:47:14"
+},
+{
+"idProduct": 924650,
+"name": "Flowing Fists: Wimpod 3-Pack Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:49:47"
+},
+{
+"idProduct": 924651,
+"name": "Flowing Fists: Silvally Premium Checklane Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:56:41"
+},
+{
+"idProduct": 924652,
+"name": "Flowing Fists: Armarouge Premium Checklane Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 16:58:15"
+},
+{
+"idProduct": 924653,
+"name": "Flowing Fists: Eevee Coin",
+"idCategory": 1017,
+"categoryName": "Pokémon Coins",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:10:20"
+},
+{
+"idProduct": 924654,
+"name": "Flowing Fists 6 Booster Box Case",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:18:25"
+},
+{
+"idProduct": 924655,
+"name": "Flowing Fists 10 Elite Trainer Box Case",
+"idCategory": 1016,
+"categoryName": "Pokémon Elite Trainer Boxes",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:20:30"
+},
+{
+"idProduct": 924656,
+"name": "Flowing Fists 24 Sleeved Booster Case",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:23:07"
+},
+{
+"idProduct": 924657,
+"name": "Flowing Fists Sleeved Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:24:49"
+},
+{
+"idProduct": 924658,
+"name": "Flowing Fists Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:25:32"
+},
+{
+"idProduct": 924659,
+"name": "Flowing Fists Booster Box",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:26:31"
+},
+{
+"idProduct": 924660,
+"name": "Flowing Fists Booster Box (18 Boosters)",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:28:49"
+},
+{
+"idProduct": 924661,
+"name": "Flowing Fists Pokémon Center Elite Trainer Box",
+"idCategory": 1016,
+"categoryName": "Pokémon Elite Trainer Boxes",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:30:16"
+},
+{
+"idProduct": 924662,
+"name": "Flowing Fists Elite Trainer Box",
+"idCategory": 1016,
+"categoryName": "Pokémon Elite Trainer Boxes",
+"idExpansion": 6974,
+"idMetacard": 0,
+"dateAdded": "2026-11-19 17:30:50"
+},
+{
+"idProduct": 925805,
+"name": "Aura Storm Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 6978,
+"idMetacard": 0,
+"dateAdded": "2026-11-23 16:06:18"
+},
+{
+"idProduct": 925806,
+"name": "Aura Storm Booster Box",
+"idCategory": 53,
+"categoryName": "Pokémon Display",
+"idExpansion": 6978,
+"idMetacard": 0,
+"dateAdded": "2026-11-23 16:07:40"
+},
+{
+"idProduct": 925808,
+"name": "Aura Storm 10 Pack Plus Bundle",
+"idCategory": 1015,
+"categoryName": "Pokémon Box Set",
+"idExpansion": 6978,
+"idMetacard": 0,
+"dateAdded": "2026-11-23 16:12:33"
+},
+{
+"idProduct": 925811,
+"name": "Aura Storm Special Set Growlithe 2-Pack Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6978,
+"idMetacard": 0,
+"dateAdded": "2026-11-23 16:16:39"
+},
+{
+"idProduct": 925812,
+"name": "Aura Storm Special Set Squirtle 2-Pack Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6978,
+"idMetacard": 0,
+"dateAdded": "2026-11-23 16:17:23"
+},
+{
+"idProduct": 925813,
+"name": "Aura Storm Special Set Meowth 2-Pack Blister",
+"idCategory": 1083,
+"categoryName": "Pokémon Blisters",
+"idExpansion": 6978,
+"idMetacard": 0,
+"dateAdded": "2026-11-23 16:18:09"
+},
+{
+"idProduct": 926194,
+"name": "Sun & Moon Sleeved Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 1745,
+"idMetacard": 0,
+"dateAdded": "2026-11-25 11:41:53"
+},
+{
+"idProduct": 926219,
+"name": "Phantom Forces Sleeved Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 1521,
+"idMetacard": 0,
+"dateAdded": "2026-11-25 11:52:41"
+},
+{
+"idProduct": 926221,
+"name": "Legendary Treasures Sleeved Booster",
+"idCategory": 52,
+"categoryName": "Pokémon Booster",
+"idExpansion": 1581,
+"idMetacard": 0,
+"dateAdded": "2026-11-25 11:54:23"
+}
+]
+}

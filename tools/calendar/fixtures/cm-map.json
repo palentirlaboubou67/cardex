@@ -1,0 +1,92 @@
+{
+"v": 1,
+"exps": {
+"1521": "xy4",
+"1547": "ex9",
+"1581": "bw11",
+"1745": "sm1",
+"6395": "me02.5",
+"6601": "30th",
+"6704": "me06"
+},
+"asia": {},
+"sets": {
+"xy4": {
+"exp": 1521,
+"how": "dec",
+"n": 124,
+"tcgp": 1494,
+"fr": "Vigueur Spectrale",
+"en": "Phantom Forces",
+"rel": "2014-11-05",
+"serie": "XY",
+"code": "PHF"
+},
+"ex9": {
+"exp": 1547,
+"how": "dec",
+"n": 107,
+"tcgp": 1410,
+"fr": "EX Émeraude",
+"en": "Emerald",
+"rel": "2005-05-09",
+"serie": "EX",
+"code": "EM"
+},
+"bw11": {
+"exp": 1581,
+"how": "dec",
+"n": 140,
+"tcgp": 1409,
+"en": "Legendary Treasures",
+"rel": "2013-11-06",
+"serie": "Black & White",
+"code": "LTR"
+},
+"sm1": {
+"exp": 1745,
+"how": "dec",
+"n": 172,
+"tcgp": 1863,
+"fr": "Soleil et Lune",
+"en": "Sun & Moon",
+"rel": "2017-02-03",
+"serie": "Sun & Moon",
+"code": "SUM"
+},
+"me02.5": {
+"exp": 6395,
+"how": "dec",
+"n": 295,
+"tcgp": 24541,
+"fr": "Héros Transcendants",
+"en": "Ascended Heroes",
+"rel": "2026-01-30",
+"serie": "Mega Evolution",
+"code": "ASC"
+},
+"30th": {
+"exp": 6601,
+"how": "dec",
+"n": 161,
+"tcgp": 24722,
+"fr": "30ᵉ Anniversaire",
+"en": "30th Celebration",
+"rel": "2026-09-16",
+"serie": "Mega Evolution",
+"code": "30C"
+},
+"me06": {
+"exp": 6704,
+"how": "dec",
+"n": 141,
+"tcgp": 24831,
+"fr": "Règne Delta",
+"en": "Delta Reign",
+"rel": "2026-11-06",
+"serie": "Mega Evolution",
+"code": "DLR"
+}
+},
+"species": {}
+}

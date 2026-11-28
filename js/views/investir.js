@@ -1,5 +1,5 @@
 // Investir (racine de l'onglet) : Portefeuille · Indices · Cotes · Outils (SPEC-ETAPE1 §3, sur le modèle de l'ancien
-// Marché).
+// Marché). Chaque feuille ⓘ se termine par l'avertissement de SPEC-ETAPE1 §1.8 (texte exact, js/features/invest.js).
 // Une section par sous-onglet, gardée dans le DOM : changer de sous-onglet ne redessine que ce qui a changé.
 // Contrat d'une section (js/views/investir/*.js) : { mount(box, ctx), show(r), resume?(r), hide?(),
 // onChange?(events, visible), info() -> { title, body }, actions?() (au plus une action, ⓘ est ajouté), href?()
@@ -8,12 +8,14 @@
 import { setBar } from '../core/appbar.js';
 import { depth } from '../core/router.js';
 import { infoSheet } from '../core/sheet.js';
+import { html } from '../core/dom.js';
 import { paintTabs } from '../components/ptabs.js';
 import { tabBadge } from '../main.js';
 import portefeuille from './investir/portefeuille.js';
 import indices from './investir/indices.js';
 import cotes from './investir/cotes.js';
-import outils, { DISCLAIMER } from './investir/outils.js';
+import outils from './investir/outils.js';
+import { DISCLAIMER } from '../features/invest.js';
 
 const TAB = 'invest';
 const SECS = { portefeuille, indices, cotes, outils };
@@ -39,7 +41,7 @@ function bar(r) {
   // feuille ⓘ de chaque section : son texte, puis l'avertissement d'Investir (SPEC-ETAPE1 §1.8)
   const info = { icon: 'info', label: 'À propos de cet écran', onClick: () => {
     const i = s.info();
-    infoSheet(i.title, [...(Array.isArray(i.body) ? i.body : [i.body]), DISCLAIMER]);
+    infoSheet(i.title, [...(Array.isArray(i.body) ? i.body : [i.body]), html`<p class="iv-disc">${DISCLAIMER}</p>`]);
   } };
   // racine ouverte par-dessus un autre écran : ← pour y revenir
   const d = depth() - (history.state?.sheet ? 1 : 0);          // une feuille ouverte a sa propre entrée

@@ -1,3 +1,129 @@
-/* Investir (conteneur, Portefeuille, Indices, Cotes, Outils) : styles propres (INV, phase B).
-   Chargée après css/views/marche.css, la feuille commune du scellé, des envies et des cotes (classes mk-*,
-   sections .mk-view / .mk-sec) : js/main.js CSS_OF. */
+/* Investir (conteneur, Portefeuille, Indices, Cotes, Outils) et feuille « J'ai vendu » (js/features/sell.js) : styles
+   propres (INV). Chargée après css/views/marche.css, la feuille commune du scellé, des envies et des cotes (classes mk-*,
+   sections .mk-view / .mk-sec) : js/main.js CSS_OF ; la fiche produit la charge aussi quand « J'ai vendu » s'ouvre.
+   Préfixes : iv- (Investir), sl- (feuille de vente). */
+
+/* ---------- avertissement à la fin des feuilles ⓘ (SPEC-ETAPE1 §1.8) ---------- */
+.sheet .prose .iv-disc { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--fs-cap); line-height: var(--lh-cap); }
+
+/* ---------- feuille « J'ai vendu » ---------- */
+.sl-what { display: grid; gap: 2px; min-width: 0; }
+.sl-what b { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); overflow-wrap: anywhere; }
+.sl-what span { font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }
+.sl-form .sl-hint { margin-top: -6px; }
+.sl-form .sl-hint:empty { display: none; }
+.sl-sum { min-height: 20px; font-size: var(--fs-sec); line-height: var(--lh-sec); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.mk-oform select[aria-invalid="true"], .mk-oform textarea[aria-invalid="true"] { outline: 2px solid var(--down); outline-offset: 0; }
+.mk-oform textarea { min-height: 88px; }
+
+/* ---------- Portefeuille ---------- */
+.iv-evo { display: inline-flex; align-items: baseline; gap: 6px; flex: none; margin-left: auto; }
+.iv-evol { font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); }
+.mk-msum .iv-evo .mk-gain.big { margin-left: 0; }
+.iv-perf .row, .iv-cardsrow .row { content-visibility: visible; }
+.iv-prow .t { white-space: normal; }
+.iv-prow .s > span { white-space: normal; }
+.iv-prow .end { max-width: 46%; }
+.iv-unit { font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); white-space: nowrap; }
+.iv-pnote { padding-top: 8px; }
+.iv-cardsrow { margin-top: 12px; }
+/* ligne produit avec un bouton d'actions : le lien prend la place, le bouton reste à droite (cible 44 px) */
+.iv-lot { padding: 0; gap: 0; align-items: stretch; contain-intrinsic-block-size: auto 76px; }
+.iv-lotlink {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 0 8px 12px;
+  color: inherit; text-decoration: none; border-radius: var(--r-2);
+}
+.iv-lotlink:hover { text-decoration: none; }
+.iv-lotlink:active { background: var(--fill); }
+.iv-lotlink:focus-visible { outline-offset: -2px; }
+.iv-lotlink .body { flex: 1; min-width: 0; }
+.iv-lotlink .t {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.iv-lotlink .end { max-width: 40%; padding-right: 4px; }
+.iv-lot:has(.iv-lotlink .sq) { --inset: 72px; }
+.iv-more { flex: none; align-self: center; width: 44px; height: 44px; color: var(--text-2); }
+.iv-more svg { width: 20px; height: 20px; }
+@media (max-width: 359px) {
+  .iv-lotlink { gap: 10px; padding-left: 10px; }
+  .iv-lotlink .sq { width: 40px; height: 40px; }
+  .iv-lot:has(.iv-lotlink .sq) { --inset: 60px; }
+  .iv-more { width: 36px; }
+  .iv-more::after { content: ''; position: absolute; inset: 0 -4px; }
+}
+/* ventes */
+.iv-stot { padding-top: 0; padding-bottom: 4px; }
+.iv-stot .mk-gain { font-size: inherit; }
+.iv-yhead {
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: 12px var(--gutter) 6px;
+  font-size: var(--fs-sec); line-height: var(--lh-sec); color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+.iv-yhead b { color: var(--text); font-weight: 600; }
+.iv-yhead .mk-gain { font-size: inherit; }
+.iv-sales + .iv-yhead { padding-top: 16px; }
+.iv-sale { padding-right: 0; }
+.iv-sale .end .mk-gain { font-size: var(--fs-cap); line-height: var(--lh-cap); }
+/* suivis */
+.iv-wnotes { flex-wrap: wrap; column-gap: 10px; row-gap: 0; }
+.row .iv-wnotes > span { flex: none; overflow: visible; }
+.iv-under { display: inline-flex; align-items: center; gap: 3px; color: var(--up); font-weight: 600; }
+.iv-under svg { flex: none; width: 12px; height: 12px; }
+.row .iv-wnotes > .iv-under { max-width: 100%; white-space: normal; }   /* « cote sous ton objectif » passe à la ligne à 320 px (INT) */
+.iv-c7 { display: inline-flex; align-items: center; gap: 3px; }
+.iv-c7 .delta { font-size: var(--fs-cap); line-height: var(--lh-cap); }
+.iv-wnote > span { white-space: normal; font-style: italic; overflow-wrap: anywhere; }
+
+/* ---------- Indices ---------- */
+.iv-ichips { padding-top: 12px; padding-bottom: 4px; }
+.iv-itool { padding: 8px var(--gutter) 0; }
+.iv-itool .seg { display: flex; width: 100%; max-width: 560px; }
+.iv-itool .seg button { flex: 1 1 auto; min-width: 0; height: auto; min-height: 32px; padding: 4px 8px; white-space: normal; text-align: center; line-height: 16px; }
+.iv-itool .seg button::after { inset: -6px 0; }
+.iv-itool .seg button:disabled { color: var(--text-3); cursor: default; }
+.iv-isum { padding-top: 12px; }
+.iv-ideltas { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
+.iv-d { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.iv-ideltas .delta { font-size: var(--fs-sec); line-height: var(--lh-sec); }
+.iv-chart { margin: 12px var(--gutter) 0; min-height: 214px; }
+.iv-chart table.sr { table-layout: fixed; width: 1px !important; white-space: normal; }
+.iv-chart table.sr caption { white-space: normal; }
+.iv-sk-chart { height: 200px; border-radius: var(--r-3); }
+.iv-isparse { padding-top: 8px; }
+/* tableau des ères */
+.iv-tablewrap { overflow-x: auto; }
+.iv-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sec); line-height: var(--lh-sec); font-variant-numeric: tabular-nums; }
+.iv-table th, .iv-table td { padding: 0 8px; text-align: left; font-weight: 400; }
+.iv-table thead th { height: 36px; font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); white-space: nowrap; }
+.iv-table thead th:first-child { padding-left: 12px; }
+.iv-table .n { text-align: right; white-space: nowrap; }
+.iv-table tbody tr { border-top: 1px solid var(--line); }
+.iv-table tbody tr.on { background: var(--accent-weak); }
+.iv-table tbody th { padding: 0; }
+.iv-table tbody th button {
+  display: grid; justify-items: start; align-content: center; width: 100%; min-height: 44px; padding: 6px 4px 6px 12px; border: 0; background: none;
+  color: var(--text); font: 500 var(--fs-sec)/var(--lh-sec) var(--font); text-align: left; cursor: pointer;
+}
+.iv-table tbody th button:focus-visible { outline-offset: -2px; }
+.iv-table tbody th small { font-size: var(--fs-cap); line-height: var(--lh-cap); color: var(--text-2); }
+.iv-table td:last-child { padding-right: 12px; }
+.iv-table .delta { font-size: var(--fs-sec); }
+.iv-few { color: var(--text-2); }
+@media (max-width: 359px) { .iv-table th, .iv-table td { padding: 0 4px; } .iv-table thead th:first-child { padding-left: 8px; } }
+/* puces d'ère courtes (XY, EX) : cible de 44 px de large aussi */
+.iv-ichips .chip { min-width: 44px; justify-content: center; }
+/* pistes */
+.iv-pistes { margin-top: 16px; border-top: 8px solid var(--fill); }
+.iv-ph { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
+/* cibles de 44 px : bandeau « pistes, pas des conseils » et liens « Tout voir » (texte de 18 px de haut) */
+.iv-pistes .mk-warn { min-height: 44px; }
+.iv-pistes .mk-idea .sect a { position: relative; }
+.iv-pistes .mk-idea .sect a::after { content: ''; position: absolute; inset: -13px -6px; }
+
+/* ---------- Outils (liste) ---------- */
+.iv-first { padding-top: 16px; }
+.iv-note { padding-top: 12px; }
+.mk-sec[data-sec="outils"] .tl-disc { padding: 12px var(--gutter) 24px; }
+
+@media (min-width: 900px) {
+  .iv-perf, .iv-cardsrow, .iv-chart, .iv-etable .group, .iv-tools { max-width: 760px; }
+}

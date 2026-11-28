@@ -1,7 +1,7 @@
 {
   "name": "Cardex",
   "short_name": "Cardex",
-  "description": "Ta collection de cartes Pokémon : scan, séries, cotes Cardmarket en euros, decks.",
+  "description": "Ta collection de cartes Pokémon : scan, séries, decks, calendrier des sorties et cotes Cardmarket en euros.",
   "lang": "fr",
   "dir": "ltr",
   "id": "./",

@@ -49,14 +49,15 @@ export function exportNow() {
 // ---------- import ----------
 const MAX_FILE = 30 * 1024 * 1024;
 
-// éléments du fichier que la validation compte (cartes, scellé) -> { n, watch }
+// éléments du fichier que la validation compte (cartes, scellé ; ventes depuis la v3) -> { n, watch, sales }
 function entries(text) {
   try {
     const d = JSON.parse(text);
     const k = o => (o && typeof o === 'object' ? Object.keys(o).length : 0);
     const a = o => (Array.isArray(o) ? o.length : 0);
-    return { n: k(d.cards) + k(d.sealed) + (d.v === 2 ? k(d.tcg?.sealed) : 0), watch: a(d.watch) + (d.v === 2 ? a(d.tcg?.watch) : 0) };
-  } catch { return { n: 0, watch: 0 }; }
+    const v2 = Number(d.v) >= 2;                             // `tcg` (restes TCGplayer) existe depuis la v2
+    return { n: k(d.cards) + k(d.sealed) + (v2 ? k(d.tcg?.sealed) : 0), watch: a(d.watch) + (v2 ? a(d.tcg?.watch) : 0), sales: a(d.sales) };
+  } catch { return { n: 0, watch: 0, sales: 0 }; }
 }
 
 // importe un fichier de sauvegarde (ajouté à la collection, rien n'est effacé) et dit le résultat dans un toast
@@ -72,13 +73,15 @@ export async function importFile(file) {
   if (r.updated) parts.push(plural(r.updated, 'carte complétée', 'cartes complétées'));
   if (r.sealed) parts.push(plural(r.sealed, 'produit scellé', 'produits scellés'));
   if (r.watch) parts.push(plural(r.watch, 'produit suivi', 'produits suivis'));
+  if (r.sales) parts.push(plural(r.sales, 'vente', 'ventes'));
   // rien d'ajouté : fichier vide, rien de valide, ou tout était déjà là
   const e = parts.length ? null : entries(text);
+  const skipped = (r.skipped || 0) + (r.salesSkipped || 0);
   let msg = parts.length ? `Import réussi : ${parts.join(', ')}`
-    : !e.n && !e.watch ? 'Sauvegarde vide : rien à importer'
-    : r.skipped >= e.n && !e.watch ? 'Aucune carte valide dans ce fichier'
+    : !e.n && !e.watch && !e.sales ? 'Sauvegarde vide : rien à importer'
+    : skipped >= e.n + e.sales && !e.watch ? 'Aucune carte valide dans ce fichier'
     : 'Rien de nouveau : ta collection contenait déjà tout';
-  if (r.skipped) msg += ` · ${plural(r.skipped, 'élément ignoré (invalide)', 'éléments ignorés (invalides)')}`;
+  if (skipped) msg += ` · ${plural(skipped, 'élément ignoré (invalide)', 'éléments ignorés (invalides)')}`;
   if (parts.length && !r.saved) msg = 'Import fait, mais pas enregistré sur l’appareil : exporte ta collection';
   toast(msg, { ms: 6000 });
   return r;

@@ -435,6 +435,7 @@ function idleTasks() {
   }
   safe(() => window.WishDB?.on?.(() => { refreshWishBadge(); }));   // envie ajoutée, retirée ou vérifiée
   refreshWishBadge().then(() => maybeCheckWishes());
+  import('./data/calendar.js').then(m => m.refreshBadge()).catch(() => {});   // point « nouvelle sortie annoncée »
   registerSW();
   // les racines des onglets (et Decks, section de Collection) se chargent d'avance : changer d'onglet est immédiat
   whenIdle(() => {
