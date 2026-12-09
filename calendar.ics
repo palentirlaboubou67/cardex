@@ -39,16 +39,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:fnac-30e@cardex
-DTSTAMP:20261128T000000Z
+DTSTAMP:20261209T000000Z
 DTSTART;VALUE=DATE:20261209
 DTEND;VALUE=DATE:20261210
 SUMMARY:Coffrets 30ᵉ Anniversaire en exclusivité sur fnac.com
-DESCRIPTION:Statut : annoncée · d'après un revendeur\nProduits : Coffret
-  Collection Ultra-Premium 30ᵉ Journée (Mentali-ex)\, Coffret Collection
-  avec figurine Mewtwo – 30ᵉ Anniversaire\nSource : https://leclaireur.
- fnac.com/article/cp73072-pokemon-fete-ses-30-ans-un-rendez-vous-exclusif-s
- ur-fnac-com-pour-les-coffrets-collector/\nCalendrier Cardex (dates indicat
- ives\, vérifie auprès du magasin).
+DESCRIPTION:Statut : sortie · d'après un revendeur\nProduits : Coffret Co
+ llection Ultra-Premium 30ᵉ Journée (Mentali-ex)\, Coffret Collection av
+ ec figurine Mewtwo – 30ᵉ Anniversaire\nSource : https://leclaireur.fna
+ c.com/article/cp73072-pokemon-fete-ses-30-ans-un-rendez-vous-exclusif-sur-
+ fnac-com-pour-les-coffrets-collector/\nCalendrier Cardex (dates indicative
+ s\, vérifie auprès du magasin).
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
